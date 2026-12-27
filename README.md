@@ -23,28 +23,25 @@ Requires Docker.
 
 ```bash
 docker compose up -d --wait
-docker compose exec -T db psql -U shelfrecall < db/tests/schema_test.sql
 ```
 
-This starts Postgres on port 5432 and creates the tables in
-[db/migrations](db/migrations). Migrations only run by themselves on a new
-database. To add a later one to an existing database:
-
-```bash
-docker compose exec -T db psql -U shelfrecall < db/migrations/003_matching.sql
-```
+This starts an empty Postgres on port 5432.
 
 ## Load recalls
 
-With the database running and the Python setup below done:
+Requires Python 3.11 or newer.
 
 ```bash
 cd fetchers
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m shelfrecall_fetchers.migrate
 python -m shelfrecall_fetchers.load
 ```
 
 This downloads every CPSC recall since 1973, about 28 MB. Running it again
-updates what is already there. Run it again after adding a migration.
+updates what is already there. `migrate` applies any new files in
+[db/migrations](db/migrations), so run both again after adding one.
 
 ## Check a list
 
@@ -75,14 +72,14 @@ Open http://localhost:3000. Set `API_URL` if the API is not on port 8000.
 
 ## Feed test
 
-Requires Python 3.11 or newer.
-
 ```bash
-cd fetchers
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
+cd fetchers && source .venv/bin/activate
 python -m shelfrecall_fetchers.feed_test --days 90
 ```
 
 Results are in [docs/feed-test.md](docs/feed-test.md).
+
+## Tests
+
+Run `pytest` in `fetchers` and `api`, and `npm test` in `web`. GitHub runs all of
+them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).

@@ -1,0 +1,33 @@
+# Hosting
+
+| Part | Host | Settings it needs |
+| --- | --- | --- |
+| Database | Neon | none |
+| API | Render, from [render.yaml](../render.yaml) | `DATABASE_URL`, `SITE_KEY` |
+| Website | Vercel, root folder `web` | `API_URL`, `SITE_KEY` |
+| Daily update | GitHub Actions | secret `DATABASE_URL`, variable `RECALL_UPDATES` |
+
+Keep the database address and site key out of the repo and out of messages.
+
+## First launch
+
+1. Create a Postgres 17 database on Neon. Copy the direct connection string, not
+   the pooled one.
+2. In the GitHub repo settings, under Secrets and variables, Actions, add the
+   secret `DATABASE_URL` and the variable `RECALL_UPDATES` with the value `on`.
+3. Run the "Update recalls" workflow by hand. It creates the tables and loads
+   every recall.
+4. On Render, create a Blueprint from this repo and paste in `DATABASE_URL`.
+   Render makes up the `SITE_KEY`.
+5. On Vercel, import the repo with `web` as the root folder. Set `API_URL` to the
+   Render address and `SITE_KEY` to the value Render made.
+6. Check a list on the live site.
+
+## Good to know
+
+- The free API server sleeps after 15 minutes and takes about a minute to wake.
+  The website waits for it and says so.
+- Each visitor can check 10 lists a minute. Addresses are kept in memory only.
+- The API refuses lists that don't come from the website.
+- GitHub pauses scheduled jobs in a public repo after 60 days without activity.
+  The site always shows when the data was last updated.

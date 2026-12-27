@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: shelfrecall-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install .
+    startCommand: uvicorn shelfrecall_api.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: DATABASE_URL
+        sync: false
+      # Copy the generated value into the website's settings.
+      - key: SITE_KEY
+        generateValue: true

@@ -1,0 +1,38 @@
+name: Update recalls
+
+on:
+  schedule:
+    # Recent recalls every morning, Eastern time.
+    - cron: "17 11 * * 1-6"
+    # Everything on Sunday, since old notices are sometimes edited.
+    - cron: "17 11 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update-recalls
+
+jobs:
+  update:
+    # Set the repository variable RECALL_UPDATES to "on" once the database exists.
+    if: vars.RECALL_UPDATES == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check that the database address is set
+        run: test -n "$DATABASE_URL"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ./fetchers
+      - run: python -m shelfrecall_fetchers.migrate
+      - name: Load recent recalls
+        if: github.event.schedule == '17 11 * * 1-6'
+        run: python -m shelfrecall_fetchers.load --days 90
+      - name: Load all recalls
+        if: github.event.schedule != '17 11 * * 1-6'
+        run: python -m shelfrecall_fetchers.load
