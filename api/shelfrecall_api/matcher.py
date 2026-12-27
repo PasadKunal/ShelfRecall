@@ -10,6 +10,7 @@ The rules, in order:
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
+from functools import lru_cache
 
 import psycopg
 
@@ -122,9 +123,21 @@ def _candidates(connection: psycopg.Connection, line: _Line) -> list[tuple]:
     ).fetchall()
 
 
+# Lines in one list often hit the same big brands, so notices are read once and
+# remembered. The text itself is the key, so an updated notice is read again.
+@lru_cache(maxsize=4096)
+def _notice_words(notice: str) -> frozenset[str]:
+    return frozenset(stem(word) for word in words(notice))
+
+
+@lru_cache(maxsize=1024)
+def _notice_codes(notice: str) -> frozenset[str]:
+    return frozenset(model_codes(notice))
+
+
 def _product_overlap(line: _Line, brand_words: set[str], notice: str) -> float:
     """Share of the typed product words that the notice also uses."""
-    notice_words = {stem(word) for word in words(notice)}
+    notice_words = _notice_words(notice)
     hits = total = 0
     for word in set(line.tokens) - brand_words:
         root = stem(word)
@@ -160,9 +173,9 @@ def _score(line: _Line, row: tuple) -> Match | None:
     same_product = overlap >= PRODUCT_WORDS_NEEDED
 
     same_model = line.models & set(models)
-    if brands and not same_model:
+    if brands and line.models and not same_model:
         # The extractor misses some codes, so look in the text as well.
-        in_text = model_codes(f"{title} {products} {description}")
+        in_text = _notice_codes(f"{title} {products} {description}")
         same_model = {
             code
             for code in line.models & in_text
