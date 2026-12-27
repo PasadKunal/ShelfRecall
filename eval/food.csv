@@ -1,0 +1,241 @@
+id,half,type,style,text,recall_number
+TF01-R,tuning,recalled,brand,shera clarias fish whole,004-2026
+TF02-R,tuning,recalled,brand,wolverine ground beef,031-2024
+TF03-R,tuning,recalled,nobrand,pork carnitas slow cooked citrus,PHA-04192025-01
+TF04-R,tuning,recalled,brand,pf changs beef and broccoli frozen,025-2022
+TF05-R,tuning,recalled,nobrand,creamy chicken wild rice soup,PHA-05222025-01
+TF06-R,tuning,recalled,brand,boars head virginia ham,023-2024
+TF07-R,tuning,recalled,nobrand,beef croquette risole frozen,036-2025
+TF08-R,tuning,recalled,typo,trader joe chiken salad cranberries pecans,PHA-03102023-01
+TF09-R,tuning,recalled,nobrand,boneless chicken bites honey bbq,063-2023
+TF10-R,tuning,recalled,brand,sempio ginseng chicken stew,024-2026
+TF11-R,tuning,recalled,typo,tailors sausage landjaeger hot,021-2024
+TF12-R,tuning,recalled,nobrand,frozen butter chicken,028-2022
+TF13-R,tuning,recalled,typo,private selction honey dijon chicken breast,PHA-06252026-02
+TF14-R,tuning,recalled,nobrand,ground beef 81/19,059-2023
+TF15-R,tuning,recalled,brand,mrs pasta veal ravioli,048-2023
+TF16-R,tuning,recalled,nobrand,beef pot roast dinner,PHA-01192023-01
+TF17-R,tuning,recalled,brand,lakeside ground beef,011-2022
+TF18-R,tuning,recalled,brand,marketside bbq pork burnt ends,017-2023
+TF19-R,tuning,recalled,brand,rica sula tajaditas con chicharron,053-2023
+TF20-R,tuning,recalled,typo,brooksde beef wieners,029-2023
+TF21-R,tuning,recalled,nobrand,halal chicken seekh kebab frozen,020-2024
+TF22-R,tuning,recalled,brand,al fresco sweet apple chicken sausage,026-2025
+TF23-R,tuning,recalled,brand,synear pork and crab soup dumplings,007-2026
+TF24-R,tuning,recalled,brand,johnsonville cheddar brats,011-2025
+TF25-R,tuning,recalled,nobrand,chili cheese wieners smokehouse,PHA-10012022-01
+TF26-R,tuning,recalled,brand,signature select breakfast bowl sausage,PHA-02152023-01
+TF27-R,tuning,recalled,typo,seafood delihgt catfish steak,004-2023
+TF28-R,tuning,recalled,brand,star meat pork rib pieces,022-2026
+TF29-R,tuning,recalled,brand,amylu sweet italian chicken sausage,PHA-120222026-001
+TF30-R,tuning,recalled,brand,springville beef jerky,020-2025
+TF31-R,tuning,recalled,brand,four n twenty philly cheesesteak pie,015-2025
+TF32-R,tuning,recalled,brand,busseto charcuterie sampler,001-2024
+TF33-R,tuning,recalled,brand,chinese sausage imported from china,PHA-12292021-01
+TF34-R,tuning,recalled,brand,bourgeois smoked andouille,016-2025
+TF35-R,tuning,recalled,brand,frigorifico gorina beef flat,013-2026
+TF36-R,tuning,recalled,nobrand,chicken potstickers with dipping sauce frozen,035-2023
+TF37-R,tuning,recalled,nobrand,chicken salad with apples and walnuts,PHA-01282022-01
+TF38-R,tuning,recalled,typo,la madeline quiche lorraine,040-2025
+TF39-R,tuning,recalled,brand,sister sister general tsos chicken fried rice,058-2023
+TF40-R,tuning,recalled,brand,power plate meatloaf garlic mashed potatoes,008-2026
+TF01-S,tuning,similar,,shera frozen shrimp,
+TF02-S,tuning,similar,,wolverine corned beef,
+TF03-S,tuning,similar,,del monte canned corn,
+TF04-S,tuning,similar,,pf changs orange chicken,
+TF05-S,tuning,similar,,campbells cream of chicken soup,
+TF06-S,tuning,similar,,boars head honey mustard,
+TF07-S,tuning,similar,,banquet salisbury steak,
+TF08-S,tuning,similar,,trader joes chicken burritos,
+TF09-S,tuning,similar,,tyson popcorn chicken,
+TF10-S,tuning,similar,,sempio soy sauce,
+TF11-S,tuning,similar,,johnsonville beef summer sausage,
+TF12-S,tuning,similar,,patel brothers paneer tikka,
+TF13-S,tuning,similar,,private selection potato salad,
+TF14-S,tuning,similar,,hyvee canned peaches,
+TF15-S,tuning,similar,,barilla cheese tortellini,
+TF16-S,tuning,similar,,chef boyardee mini ravioli,
+TF17-S,tuning,similar,,libbys corned beef hash,
+TF18-S,tuning,similar,,marketside spring mix,
+TF19-S,tuning,similar,,rica sula plantain chips,
+TF20-S,tuning,similar,,nathans beef franks,
+TF21-S,tuning,similar,,al safa halal chicken nuggets,
+TF22-S,tuning,similar,,al fresco spinach feta chicken sausage,
+TF23-S,tuning,similar,,bibigo steamed dumplings,
+TF24-S,tuning,similar,,johnsonville original brats,
+TF25-S,tuning,similar,,ball park beef franks,
+TF26-S,tuning,similar,,signature select canned chili,
+TF27-S,tuning,similar,,seafood delight frozen shrimp,
+TF28-S,tuning,similar,,smithfield pork ribs,
+TF29-S,tuning,similar,,amylu turkey burgers,
+TF30-S,tuning,similar,,jack links teriyaki jerky,
+TF31-S,tuning,similar,,sara lee cherry pie,
+TF32-S,tuning,similar,,busseto salami nuggets,
+TF33-S,tuning,similar,,kikkoman soy sauce,
+TF34-S,tuning,similar,,zatarains jambalaya mix,
+TF35-S,tuning,similar,,fray bentos corned beef,
+TF36-S,tuning,similar,,annie chuns noodle bowl,
+TF37-S,tuning,similar,,reser potato salad,
+TF38-S,tuning,similar,,la madeleine tomato basil soup,
+TF39-S,tuning,similar,,uncle bens fried rice,
+TF40-S,tuning,similar,,stouffers meatloaf,
+TF01-E,tuning,everyday,,steak,
+TF02-E,tuning,everyday,,chicken broth,
+TF03-E,tuning,everyday,,meatloaf dinner,
+TF04-E,tuning,everyday,,gravy with sausage,
+TF05-E,tuning,everyday,,bean and bacon soup,
+TF06-E,tuning,everyday,,pork chops,
+TF07-E,tuning,everyday,,corned beef can,
+TF08-E,tuning,everyday,,chicken tenders,
+TF09-E,tuning,everyday,,beef stew can,
+TF10-E,tuning,everyday,,breakfast sausage links,
+TF11-E,tuning,everyday,,sliced ham,
+TF12-E,tuning,everyday,,italian sausage,
+TF13-E,tuning,everyday,,vienna sausages,
+TF14-E,tuning,everyday,,chili with beans can,
+TF15-E,tuning,everyday,,frozen breakfast sandwiches,
+TF16-E,tuning,everyday,,beef hot links,
+TF17-E,tuning,everyday,,summer sausage,
+TF18-E,tuning,everyday,,lunch meat turkey,
+TF19-E,tuning,everyday,,chicken strips bag,
+TF20-E,tuning,everyday,,bacon,
+TF21-E,tuning,everyday,,pepperoni,
+TF22-E,tuning,everyday,,frozen lasagna with meat,
+TF23-E,tuning,everyday,,beef jerky,
+TF24-E,tuning,everyday,,chicken fried rice frozen,
+TF25-E,tuning,everyday,,frozen egg rolls,
+TF26-E,tuning,everyday,,meat sauce jar,
+TF27-E,tuning,everyday,,catfish fillets,
+TF28-E,tuning,everyday,,lamb chops,
+TF29-E,tuning,everyday,,chicken wings frozen,
+TF30-E,tuning,everyday,,liverwurst,
+TF31-E,tuning,everyday,,pulled pork,
+TF32-E,tuning,everyday,,whole chicken frozen,
+TF33-E,tuning,everyday,,turkey dinner frozen,
+TF34-E,tuning,everyday,,beef bouillon cubes,
+TF35-E,tuning,everyday,,bologna,
+TF36-E,tuning,everyday,,hot dogs,
+TF37-E,tuning,everyday,,chicken thighs,
+TF38-E,tuning,everyday,,chorizo,
+TF39-E,tuning,everyday,,chicken ramen noodles,
+TF40-E,tuning,everyday,,frozen meatballs,
+FF01-R,final,recalled,typo,mays chemical frozen pork lions,002-2026
+FF02-R,final,recalled,nobrand,beef for carne picada black angus,PHA-08042023-01
+FF03-R,final,recalled,typo,taylor farm chicken breast meal kit,PHA-03252022-01
+FF04-R,final,recalled,brand,wow bao cheeseburger bao buns,028-2026
+FF05-R,final,recalled,nobrand,turkey polska kielbasa,002-2024
+FF06-R,final,recalled,brand,hillshire sausage on a stick,030-2025
+FF07-R,final,recalled,typo,midamarr beef pastrami,015-2026
+FF08-R,final,recalled,brand,frozen striped pangasius maws,PHA-03212024-01
+FF09-R,final,recalled,typo,senorial tortillitas chicharones,020-2023
+FF10-R,final,recalled,nobrand,korean bbq pork jerky fire grilled,033-2025
+FF11-R,final,recalled,brand,cargill ground beef sirloin patties,016-2024
+FF12-R,final,recalled,brand,wicked cutz teriyaki beef stick,007-2022
+FF13-R,final,recalled,typo,beterballen sate kroketten,PHA-11062026-01
+FF14-R,final,recalled,brand,chefs line grilled chicken breast,062-2023
+FF15-R,final,recalled,brand,de todito limon chips with chicharron,051-2023
+FF16-R,final,recalled,brand,stockmeyer prosciutto,014-2024
+FF17-R,final,recalled,brand,wegmans frozen chicken nuggets family pack,PHA-01272025-01
+FF18-R,final,recalled,brand,casa blanca striploin beef,017-2024
+FF19-R,final,recalled,brand,jennie-o turkey sausage patties,014-2023
+FF20-R,final,recalled,brand,mulan shrimp dumplings,031-2023
+FF21-R,final,recalled,brand,apco pork chorizo,PHA-05022024-01
+FF22-R,final,recalled,brand,bordon feijoada can,027-2023
+FF23-R,final,recalled,brand,trader joes caesar salad with chicken,PHA-07122022-01
+FF24-R,final,recalled,typo,ferarini guanciale,019-020-2026
+FF25-R,final,recalled,typo,texarrones pork skins spicy,027-2024
+FF26-R,final,recalled,brand,organic rancher ground beef 85 lean,pha-051122-01
+FF27-R,final,recalled,brand,oscar mayer ham and cheese loaf,043-2022
+FF28-R,final,recalled,typo,reds steak burito cilantro lime,PHA-07292026-01
+FF29-R,final,recalled,nobrand,angus beef chuck boneless 2 pc,011-2023
+FF30-R,final,recalled,nobrand,kids spaghetti loops with meat sauce frozen,056-2023
+FF31-R,final,recalled,nobrand,frozen beef mantu dumplings,041-2022
+FF32-R,final,recalled,brand,fresh seasons chicken caesar wrap,PHA-06252026-01
+FF33-R,final,recalled,nobrand,goat pickle jar,017-2026
+FF34-R,final,recalled,brand,bremer italian style meatballs family size,006-2026
+FF35-R,final,recalled,typo,wies general tso chicken meal,pha-05132022-01
+FF36-R,final,recalled,nobrand,stewed shark catfish frozen,032-2024
+FF37-R,final,recalled,typo,la boulangerie turkey pesto pokets,PHA-03132026-01
+FF38-R,final,recalled,nobrand,beef shepherds pie frozen,038-2022
+FF39-R,final,recalled,typo,hello frsh unstuffed peppers ground turkey,PHA-10062025-01
+FF40-R,final,recalled,brand,bonnevals bbq pork skins,018-2024
+FF01-S,final,similar,,goya pork and beans,
+FF02-S,final,similar,,aldi turkey bacon,
+FF03-S,final,similar,,taylor farms broccoli slaw,
+FF04-S,final,similar,,wow bao vegetable potstickers,
+FF05-S,final,similar,,eckrich smoked sausage rope,
+FF06-S,final,similar,,hillshire farm summer sausage,
+FF07-S,final,similar,,midamar halal beef hot dogs,
+FF08-S,final,similar,,gortons fish sticks,
+FF09-S,final,similar,,utz potato chips,
+FF10-S,final,similar,,slim jim original,
+FF11-S,final,similar,,cargill frozen beef fajita strips,
+FF12-S,final,similar,,wicked cutz turkey stick,
+FF13-S,final,similar,,old wisconsin beef sticks,
+FF14-S,final,similar,,chefs line french fries,
+FF15-S,final,similar,,lays limon chips,
+FF16-S,final,similar,,citterio salami,
+FF17-S,final,similar,,wegmans apple juice,
+FF18-S,final,similar,,bubba burger original,
+FF19-S,final,similar,,jennie-o turkey bacon,
+FF20-S,final,similar,,ling ling potstickers,
+FF21-S,final,similar,,cacique queso fresco,
+FF22-S,final,similar,,goya black beans can,
+FF23-S,final,similar,,trader joes mandarin orange chicken,
+FF24-S,final,similar,,galbani mozzarella,
+FF25-S,final,similar,,mission tortilla strips,
+FF26-S,final,similar,,organic valley eggs,
+FF27-S,final,similar,,oscar mayer turkey bologna,
+FF28-S,final,similar,,reds bean and cheese burrito,
+FF29-S,final,similar,,certified angus corned beef brisket,
+FF30-S,final,similar,,kidfresh mac and cheese,
+FF31-S,final,similar,,birds eye shepherds pie vegetables,
+FF32-S,final,similar,,fresh express caesar salad kit,
+FF33-S,final,similar,,patak lime pickle,
+FF34-S,final,similar,,bremer swedish meatballs,
+FF35-S,final,similar,,weis chicken noodle soup can,
+FF36-S,final,similar,,chicken of the sea tuna,
+FF37-S,final,similar,,la boulangerie croissants,
+FF38-S,final,similar,,marie callenders pot pie,
+FF39-S,final,similar,,hello fresh garlic bread,
+FF40-S,final,similar,,baken-ets pork rinds,
+FF01-E,final,everyday,,spam,
+FF02-E,final,everyday,,cream of chicken soup,
+FF03-E,final,everyday,,chicken pot pie,
+FF04-E,final,everyday,,potted meat,
+FF05-E,final,everyday,,kielbasa,
+FF06-E,final,everyday,,frozen burritos,
+FF07-E,final,everyday,,roast beef sliced,
+FF08-E,final,everyday,,pork tenderloin,
+FF09-E,final,everyday,,deviled ham can,
+FF10-E,final,everyday,,beef sticks,
+FF11-E,final,everyday,,sloppy joe can,
+FF12-E,final,everyday,,beef taquitos,
+FF13-E,final,everyday,,ground beef,
+FF14-E,final,everyday,,chicken caesar salad,
+FF15-E,final,everyday,,frozen pepperoni pizza,
+FF16-E,final,everyday,,egg noodles,
+FF17-E,final,everyday,,dumplings frozen,
+FF18-E,final,everyday,,frozen beef patties,
+FF19-E,final,everyday,,rotisserie chicken,
+FF20-E,final,everyday,,beef brisket,
+FF21-E,final,everyday,,salami,
+FF22-E,final,everyday,,beef ravioli can,
+FF23-E,final,everyday,,canned chicken,
+FF24-E,final,everyday,,frozen chicken nuggets,
+FF25-E,final,everyday,,pork and beans,
+FF26-E,final,everyday,,bacon bits,
+FF27-E,final,everyday,,ham hocks,
+FF28-E,final,everyday,,chicken salad,
+FF29-E,final,everyday,,liquid egg whites,
+FF30-E,final,everyday,,turkey breast,
+FF31-E,final,everyday,,bratwurst,
+FF32-E,final,everyday,,ground turkey,
+FF33-E,final,everyday,,smoked turkey legs,
+FF34-E,final,everyday,,corn dogs frozen,
+FF35-E,final,everyday,,canned ham,
+FF36-E,final,everyday,,turkey bacon,
+FF37-E,final,everyday,,pork rinds,
+FF38-E,final,everyday,,stew meat,
+FF39-E,final,everyday,,dozen eggs,
+FF40-E,final,everyday,,hard boiled eggs,

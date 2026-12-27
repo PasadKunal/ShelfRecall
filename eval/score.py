@@ -1,7 +1,9 @@
 """Score the matcher on the test set.
 
-Usage: python eval/score.py tuning [--misses]
-       python eval/score.py final
+Usage: python eval/score.py tuning [--food] [--misses]
+       python eval/score.py final [--food]
+
+--food uses the meat, poultry and egg lines instead of the household goods.
 
 Needs the api package installed and the local database loaded.
 """
@@ -21,6 +23,7 @@ from shelfrecall_api.matcher import Answer, Result, check_item
 LINES = Path(__file__).parent / "lines.csv"
 # Added later, see results.md. None of these is a recalled product.
 EVERYDAY = Path(__file__).parent / "everyday.csv"
+FOOD = Path(__file__).parent / "food.csv"
 
 
 @dataclass(frozen=True)
@@ -93,9 +96,11 @@ def measure(scored: list[tuple[Line, Result]]) -> dict[str, Rate]:
     return rates
 
 
-def read_lines() -> list[Line]:
-    with LINES.open(encoding="utf-8", newline="") as file:
+def read_lines(food: bool = False) -> list[Line]:
+    with (FOOD if food else LINES).open(encoding="utf-8", newline="") as file:
         lines = [Line(**row) for row in csv.DictReader(file)]
+    if food:
+        return lines
     with EVERYDAY.open(encoding="utf-8", newline="") as file:
         for number, row in enumerate(csv.DictReader(file), start=1):
             lines.append(Line(f"E{number:03}", row["half"], "everyday", "", row["text"], ""))
@@ -106,11 +111,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("half", choices=["tuning", "final"])
     parser.add_argument("--misses", action="store_true", help="show wrong answers")
+    parser.add_argument("--food", action="store_true", help="score the food lines")
     args = parser.parse_args()
     if args.misses and args.half == "final":
         parser.error("Looking at misses in the final half would spoil it.")
 
-    lines = [line for line in read_lines() if line.half == args.half]
+    lines = [line for line in read_lines(args.food) if line.half == args.half]
     url = os.environ.get("DATABASE_URL") or LOCAL_DATABASE
     with psycopg.connect(url) as connection:
         (recalls,) = connection.execute("SELECT count(*) FROM recalls").fetchone()
