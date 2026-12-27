@@ -58,6 +58,21 @@ def connection():
     add_recall(
         connection, "T-2", "Bright Home Recalls Chairs", "High Chairs", ["bright home"], ["255"]
     )
+    # The same word index the fetchers build, over the made-up recalls.
+    connection.execute(
+        """
+        INSERT INTO recall_words
+        SELECT r.id, setweight(to_tsvector('english', r.title || ' ' || p.name), 'A')
+        FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
+        """
+    )
+    connection.execute("DELETE FROM word_counts")
+    connection.execute(
+        """
+        INSERT INTO word_counts
+        SELECT word, ndoc FROM ts_stat('SELECT words FROM recall_words')
+        """
+    )
     yield connection
     connection.rollback()
     connection.close()

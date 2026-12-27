@@ -3,10 +3,14 @@
 The rules, in order:
   same barcode                          -> likely match
   same model, and same brand or product -> likely match
-  same brand and same kind of product   -> check this
+  same brand and a similar description  -> check this
+  a very similar description            -> check this, if it fits few notices
   anything else                         -> no match found
+
+The limits below were chosen on the tuning half of the test set in eval/.
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -14,12 +18,23 @@ from functools import lru_cache
 
 import psycopg
 
-from .text import barcodes, is_typo, model_codes, stem, words
+from .text import barcodes, code_parts, is_typo, model_codes, stem, words
 
 MAX_MATCHES = 5
 
-# At least this share of the product words must appear in the notice.
-PRODUCT_WORDS_NEEDED = 0.5
+# How much of the typed line a notice has to cover, from 0 to 1.
+FIT_WITH_BRAND = 0.6
+FIT_WITHOUT_BRAND = 0.75
+# If more notices than this fit a line without a brand, it is too vague.
+MAX_WITHOUT_BRAND = 40
+
+ADD_BRAND = "Add the brand if you can find it. We can't check this item without one."
+
+_ACCESSORIES = {
+    stem(word)
+    for word in """case cover bag belt filter remote mount bracket parts clothes
+    manual refill holder strap sleeve""".split()
+}
 
 # They describe an item but don't say what it is.
 _DESCRIBING = {
@@ -65,6 +80,8 @@ class _Line:
     common: set[str]
     barcodes: list[str]
     models: set[str]
+    # Words that came from something like "ZX-1005".
+    code_parts: list[str]
     # Brand in the index -> the words the person typed for it.
     brands: dict[str, tuple[str, ...]]
 
@@ -97,25 +114,67 @@ def _read_line(connection: psycopg.Connection, item: str) -> _Line:
         )
         brands |= {brand: (word,) for (brand,) in rows if is_typo(word, brand)}
 
-    return _Line(tokens, common, barcodes(item), model_codes(item), brands)
+    return _Line(tokens, common, barcodes(item), model_codes(item), code_parts(item), brands)
 
 
-def _candidates(connection: psycopg.Connection, line: _Line) -> list[tuple]:
-    """Fetch every recall that shares a barcode, model or brand with the line."""
+def _fits(connection: psycopg.Connection, line: _Line) -> dict[int, float]:
+    """How well each notice covers the typed words, from 0 to 1.
+
+    Rare words weigh more than common ones. Words found only in a notice's
+    description count for half. Parts of a model number can only help: when the
+    notice doesn't list the number, that proves nothing.
+    """
+    text = " ".join(line.tokens)
+    for brand, typed in line.brands.items():
+        # Search for the real spelling of a misspelled brand.
+        if len(typed) == 1 and " " not in brand:
+            text = re.sub(rf"\b{re.escape(typed[0])}\b", brand, text)
+    rows = connection.execute(
+        """
+        WITH typed AS (
+            SELECT word, word = ANY(tsvector_to_array(to_tsvector('english', %(codes)s)))
+                         AS optional,
+                   ln((SELECT count(*) + 1.0 FROM recall_words)
+                            / (coalesce(notices, 0) + 1)) AS weight
+            FROM unnest(tsvector_to_array(to_tsvector('english', %(text)s))) AS word
+            LEFT JOIN word_counts USING (word)
+            WHERE word !~ '^[0-9]{1,2}$'
+        )
+        SELECT n.recall_id,
+               sum(weight * CASE WHEN n.words @@ (quote_literal(word) || ':A')::tsquery
+                            THEN 1 ELSE 0.5 END)
+               / ((SELECT coalesce(sum(weight), 0) FROM typed WHERE NOT optional)
+                  + coalesce(sum(weight) FILTER (WHERE optional), 0))
+        FROM typed JOIN recall_words n ON n.words @@ quote_literal(word)::tsquery
+        GROUP BY n.recall_id
+        HAVING count(*) >= 2
+        """,
+        {"text": text, "codes": " ".join(line.code_parts)},
+    )
+    return {recall_id: float(fit) for recall_id, fit in rows}
+
+
+def _candidates(
+    connection: psycopg.Connection, line: _Line, recall_ids: list[int]
+) -> list[tuple]:
+    """Fetch the given recalls, and any that share a barcode or model."""
     return connection.execute(
         """
-        SELECT r.recall_number, r.title, r.url, r.recall_date, r.description,
+        SELECT r.id, r.recall_number, r.title, r.url, r.recall_date, r.description,
                r.model_keys, r.upc_keys,
                (SELECT string_agg(p.name || ' ' || p.product_type, ' ')
                 FROM recalled_products p WHERE p.recall_id = r.id),
                ARRAY(SELECT b.brand FROM recall_brands b
                      WHERE b.recall_id = r.id AND b.brand = ANY(%(brands)s))
         FROM recalls r
-        WHERE r.upc_keys && %(upcs)s
+        WHERE r.id = ANY(%(ids)s) OR r.upc_keys && %(upcs)s
            OR r.model_keys && %(models)s
-           OR r.id IN (SELECT recall_id FROM recall_brands WHERE brand = ANY(%(brands)s))
+           -- The model may only be in the text of one of the brand's notices.
+           OR (%(models)s::text[] <> '{}' AND r.id IN (
+               SELECT recall_id FROM recall_brands WHERE brand = ANY(%(brands)s)))
         """,
         {
+            "ids": recall_ids,
             "upcs": line.barcodes,
             "models": list(line.models),
             "brands": list(line.brands),
@@ -123,7 +182,7 @@ def _candidates(connection: psycopg.Connection, line: _Line) -> list[tuple]:
     ).fetchall()
 
 
-# Lines in one list often hit the same big brands, so notices are read once and
+# Lines in one list often hit the same notices, so each is read once and
 # remembered. The text itself is the key, so an updated notice is read again.
 @lru_cache(maxsize=4096)
 def _notice_words(notice: str) -> frozenset[str]:
@@ -135,32 +194,13 @@ def _notice_codes(notice: str) -> frozenset[str]:
     return frozenset(model_codes(notice))
 
 
-def _product_overlap(line: _Line, brand_words: set[str], notice: str) -> float:
-    """Share of the typed product words that the notice also uses."""
-    notice_words = _notice_words(notice)
-    hits = total = 0
-    for word in set(line.tokens) - brand_words:
-        root = stem(word)
-        if root in _DESCRIBING or not word.isalpha():
-            continue
-        found = root in notice_words or (
-            word not in line.common and any(is_typo(root, w) for w in notice_words)
-        )
-        # An unknown word that isn't in the notice may be a series name. It
-        # shouldn't count against the match.
-        if found or word in line.common:
-            total += 1
-            hits += found
-    return hits / total if total else 0.0
-
-
 def _is_distinctive(code: str) -> bool:
     """"255" could be anything. "ZL2672112" could not."""
     return len(code) >= 6 or (len(code) >= 4 and not code.isdigit())
 
 
-def _score(line: _Line, row: tuple) -> Match | None:
-    number, title, url, recall_date, description, models, upcs, products, brands = row
+def _score(line: _Line, row: tuple, fit: float) -> Match | None:
+    _, number, title, url, recall_date, description, models, upcs, products, brands = row
 
     def match(answer: Answer, score: float, reasons: list[str]) -> Match:
         return Match(answer, number, title, url, recall_date, reasons, score)
@@ -168,9 +208,12 @@ def _score(line: _Line, row: tuple) -> Match | None:
     if set(line.barcodes) & set(upcs):
         return match(Answer.LIKELY, 100, ["The barcode is listed in the notice"])
 
-    brand_words = {word for brand in brands for word in line.brands[brand]}
-    overlap = _product_overlap(line, brand_words, f"{title} {products}")
-    same_product = overlap >= PRODUCT_WORDS_NEEDED
+    notice_words = _notice_words(f"{title} {products}")
+    typed_words = {stem(word) for word in line.tokens}
+    brand_words = {stem(word) for brand in brands for word in line.brands[brand]}
+    same_product = bool(
+        (typed_words & notice_words) - brand_words - _DESCRIBING
+    )
 
     same_model = line.models & set(models)
     if brands and line.models and not same_model:
@@ -182,19 +225,21 @@ def _score(line: _Line, row: tuple) -> Match | None:
             if _is_distinctive(code) and not code.isdigit()
         }
 
-    reasons = []
-    if brands:
-        reasons.append(f"Same brand: {max(brands, key=len)}")
-    if same_product:
-        reasons.append("Same kind of product")
-    score = 40 * bool(brands) + 30 * overlap
-
+    reasons = [f"Same brand: {max(brands, key=len)}"] if brands else []
+    score = 40 * bool(brands) + 30 * fit
     if same_model and (
         brands or (same_product and any(map(_is_distinctive, same_model)))
     ):
         reasons.append(f"Same model: {max(same_model, key=len)}")
         return match(Answer.LIKELY, score + 30, reasons)
-    if brands and same_product:
+
+    # A phone case isn't a phone, unless the notice is about cases.
+    if (typed_words & _ACCESSORIES) - notice_words:
+        return None
+    # A rare brand name can cover most of the line by itself, so a product word
+    # has to agree too.
+    if same_product and fit >= (FIT_WITH_BRAND if brands else FIT_WITHOUT_BRAND):
+        reasons.append("Similar description")
         reasons.append("Compare the model number and dates on the label with the notice")
         return match(Answer.CHECK, score, reasons)
     return None
@@ -204,7 +249,7 @@ def _missing_detail(line: _Line) -> str:
     """Say what to add when the line is too vague to check properly."""
     names = [word for word in line.tokens if word.isalpha() and word not in line.common]
     if not names and not line.brands and not line.barcodes:
-        return "Add the brand if you can find it. We can't check this item without one."
+        return ADD_BRAND
     typed_as_brand = {word for typed in line.brands.values() for word in typed}
     if not any(
         word in line.common
@@ -218,12 +263,24 @@ def _missing_detail(line: _Line) -> str:
 
 def check_item(connection: psycopg.Connection, item: str) -> Result:
     line = _read_line(connection, item)
-    scored = [_score(line, row) for row in _candidates(connection, line)]
-    matches = sorted(
-        (match for match in scored if match),
-        key=lambda m: (m.answer is Answer.LIKELY, m.score, m.recall_date),
-        reverse=True,
+    fits = _fits(connection, line)
+    close = [id_ for id_, fit in fits.items() if fit >= FIT_WITH_BRAND]
+    scored = [
+        (row, _score(line, row, fits.get(row[0], 0.0)))
+        for row in _candidates(connection, line, close)
+    ]
+    matches = [match for _, match in scored if match]
+    # Without a brand, "wooden crib" fits dozens of notices and points to none.
+    unbranded = [
+        match for row, match in scored
+        if match and match.answer is Answer.CHECK and not row[-1]
+    ]
+    too_vague = len(unbranded) > MAX_WITHOUT_BRAND
+    if too_vague:
+        matches = [match for match in matches if match not in unbranded]
+    matches.sort(
+        key=lambda m: (m.answer is Answer.LIKELY, m.score, m.recall_date), reverse=True
     )
     if not matches:
-        return Result(item, Answer.NONE, note=_missing_detail(line))
+        return Result(item, Answer.NONE, note=ADD_BRAND if too_vague else _missing_detail(line))
     return Result(item, matches[0].answer, matches[:MAX_MATCHES])

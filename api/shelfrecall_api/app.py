@@ -140,10 +140,11 @@ def get_sources(connection: Connection) -> list[Source]:
     rows = connection.execute(
         """
         SELECT source, count(*), max(recall_date), max(fetched_at)
-        FROM recalls GROUP BY source ORDER BY source
+        FROM recalls WHERE EXISTS (SELECT FROM recall_words)
+        GROUP BY source ORDER BY source
         """
     ).fetchall()
-    # With no data, every item would come back as "No match found".
+    # With no data, or no word index, every item would come back as "No match found".
     if not rows:
         raise HTTPException(503, "Recall data has not been loaded.")
     return [

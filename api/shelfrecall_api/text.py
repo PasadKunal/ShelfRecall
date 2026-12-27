@@ -65,6 +65,12 @@ def model_codes(text: str) -> set[str]:
     return codes
 
 
+def code_parts(text: str) -> list[str]:
+    """Return the words inside anything written like a code, such as ZX-1005."""
+    tokens = re.findall(r"[A-Za-z0-9]+(?:[-/.][A-Za-z0-9]+)*", text)
+    return [word for token in tokens if re.search(r"\d", token) for word in words(token)]
+
+
 def is_typo(typed: str, real: str) -> bool:
     """True if one letter was added, dropped, changed, or swapped with the next.
 

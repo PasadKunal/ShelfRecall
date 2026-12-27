@@ -1,5 +1,6 @@
 import pytest
 
+from shelfrecall_api import matcher
 from shelfrecall_api.matcher import Answer, check_item
 
 
@@ -18,8 +19,8 @@ from shelfrecall_api.matcher import Answer, check_item
         # A different model may just be missing from the notice text.
         ("zorbex crib zx-9999", Answer.CHECK),
         ("zorbex heater", Answer.NONE),
-        ("wooden crib", Answer.NONE),
-        ("high chair 255", Answer.NONE),
+        ("zorbex crib ZX-1005", Answer.LIKELY),
+        ("zorbex crib case", Answer.NONE),
         ("box of pencils", Answer.NONE),
         ("", Answer.NONE),
     ],
@@ -28,8 +29,18 @@ def test_answers(connection, item, expected):
     assert check_item(connection, item).answer == expected
 
 
+def test_without_a_brand_only_a_specific_description_is_flagged(connection, monkeypatch):
+    assert check_item(connection, "wooden crib").answer == Answer.CHECK
+    # In real data dozens of notices fit "wooden crib". Pretend one is too many.
+    monkeypatch.setattr(matcher, "MAX_WITHOUT_BRAND", 0)
+    vague = check_item(connection, "wooden crib")
+    assert vague.answer == Answer.NONE
+    assert "brand" in vague.note
+    # A short number on its own is no better.
+    assert check_item(connection, "high chair 255").answer == Answer.NONE
+
+
 def test_vague_items_get_a_hint(connection):
-    assert "brand" in check_item(connection, "wooden crib").note
     assert "kind of product" in check_item(connection, "zorbex").note
     assert check_item(connection, "zorbex heater").note == ""
 
