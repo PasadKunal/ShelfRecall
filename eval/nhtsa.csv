@@ -1,0 +1,151 @@
+id,half,type,style,text,recall_number
+NT01-R,tuning,recalled,brand,combi babyride car seat,21C001000
+NT02-R,tuning,recalled,brand,djg onboard 35 infant seat,12C002000
+NT03-R,tuning,recalled,nobrand,frontier booster car seat,08C010000
+NT04-R,tuning,recalled,brand,graco ready ride convertible,14C001000
+NT05-R,tuning,recalled,brand,kiddy world plus car seat,16C005000
+NT06-R,tuning,recalled,typo,britax companyon infant seat,06C002000
+NT07-R,tuning,recalled,brand,cosco alpha omega car seat,07C004000
+NT08-R,tuning,recalled,typo,evenflow big kid booster,12C003000
+NT09-R,tuning,recalled,brand,cybex sirona m car seat,22C001000
+NT10-R,tuning,recalled,brand,britax boulevard car seat,06C003000
+NT11-R,tuning,recalled,nobrand,pico travel car seat,19C001000
+NT12-R,tuning,recalled,nobrand,lx infant car seat with base,09C010000
+NT13-R,tuning,recalled,typo,evenflo revolv360 slim,25C010000
+NT14-R,tuning,recalled,brand,graco extend2fit car seat,16C002000
+NT15-R,tuning,recalled,brand,maxi cosi pria 70,21C004000
+NT16-R,tuning,recalled,brand,recaro como car seat,09C002000
+NT17-R,tuning,recalled,nobrand,regal ride car seat,07C012000
+NT18-R,tuning,recalled,brand,evenflo revolve 180 litemax nxt,26C005000
+NT19-R,tuning,recalled,brand,graco my ride 65,17C001000
+NT20-R,tuning,recalled,brand,evenflo titan 65 car seat,25C008000
+NT21-R,tuning,recalled,brand,compass i420 infant car seat,06C006000
+NT22-R,tuning,recalled,brand,safety 1st grow and go sprint,25C006000
+NT23-R,tuning,recalled,brand,4moms self installing car seat,16C009000
+NT24-R,tuning,recalled,model,eddie bauer car seat 22-331,06C005000
+NT25-R,tuning,recalled,typo,graco confort sport car seat,08C009000
+NT26-R,tuning,recalled,brand,joybuy portable infant seat,22C007000
+NT27-R,tuning,recalled,brand,clek fllo car seat,21C005000
+NT28-R,tuning,recalled,brand,combi coccoro,13C002000
+NT29-R,tuning,recalled,brand,joybuy marinbow infant seat,22C008000
+NT30-R,tuning,recalled,nobrand,convertible car seat 22-625,05C003000
+NT01-S,tuning,similar,,graco triogrow,
+NT02-S,tuning,similar,,doona car seat stroller,
+NT03-S,tuning,similar,,maxi cosi romi,
+NT04-S,tuning,similar,,cybex callisto g,
+NT05-S,tuning,similar,,century drive on car seat,
+NT06-S,tuning,similar,,evenflo nurture infant seat,
+NT07-S,tuning,similar,,cybex eternis s,
+NT08-S,tuning,similar,,britax grow with you booster,
+NT09-S,tuning,similar,,cybex solution b booster,
+NT10-S,tuning,similar,,kidsembrace batman booster,
+NT11-S,tuning,similar,,ridesafer travel vest,
+NT12-S,tuning,similar,,maxi cosi magellan,
+NT13-S,tuning,similar,,graco affix booster,
+NT14-S,tuning,similar,,nuna pipa infant car seat,
+NT15-S,tuning,similar,,safety 1st guide 65,
+NT16-S,tuning,similar,,safety 1st crosstown,
+NT17-S,tuning,similar,,peg perego viaggio 120 booster,
+NT18-S,tuning,similar,,cosco scenera next,
+NT19-S,tuning,similar,,clek oobr booster,
+NT20-S,tuning,similar,,baby trend secure 35,
+NT21-S,tuning,similar,,graco tranzitions booster,
+NT22-S,tuning,similar,,harmony youth booster,
+NT23-S,tuning,similar,,chicco onefit car seat,
+NT24-S,tuning,similar,,cosco mighty fit 65,
+NT25-S,tuning,similar,,safety 1st jive car seat,
+NT26-S,tuning,similar,,uppababy rove car seat,
+NT27-S,tuning,similar,,safety 1st everfit,
+NT28-S,tuning,similar,,silver cross dream infant seat,
+NT29-S,tuning,similar,,nuna revv car seat,
+NT30-S,tuning,similar,,uppababy alta booster,
+NT01-E,tuning,everyday,,high chair cushion,
+NT02-E,tuning,everyday,,booster seat,
+NT03-E,tuning,everyday,,car charger,
+NT04-E,tuning,everyday,,floor mats,
+NT05-E,tuning,everyday,,car seat strap pads,
+NT06-E,tuning,everyday,,stroller rain cover,
+NT07-E,tuning,everyday,,baby car seat with base,
+NT08-E,tuning,everyday,,phone mount for car,
+NT09-E,tuning,everyday,,diaper bag,
+NT10-E,tuning,everyday,,car window shade,
+NT11-E,tuning,everyday,,car seat cover,
+NT12-E,tuning,everyday,,tire gauge,
+NT13-E,tuning,everyday,,infant car seat,
+NT14-E,tuning,everyday,,baby carrier,
+NT15-E,tuning,everyday,,convertible car seat,
+NF01-R,final,recalled,brand,britax one4life slim car seat,24C001000
+NF02-R,final,recalled,nobrand,b-safe 35 infant car seat,17C002000
+NF03-R,final,recalled,brand,clek liingo infant car seat,21C007000
+NF04-R,final,recalled,nobrand,discovery infant car seat,08C006000
+NF05-R,final,recalled,brand,evenflo all4one car seat,25C011000
+NF06-R,final,recalled,brand,diono cambria 2 booster,21C002000
+NF07-R,final,recalled,typo,graco snugride clik connect 40,14C004000
+NF08-R,final,recalled,brand,britax b-safe 35 elite,16C001000
+NF09-R,final,recalled,brand,baby trend trendz fastback booster,14C002000
+NF10-R,final,recalled,brand,orbit baby g2 car seat base,13C003000
+NF11-R,final,recalled,brand,evenflo reo revolve 360 car seat,26C004000
+NF12-R,final,recalled,brand,baby trend hybrid lx 3 in 1 booster,16C008000
+NF13-R,final,recalled,brand,peg perego primo viaggio car seat,09C001000
+NF14-R,final,recalled,brand,evenflo transitions booster seat,16C003000
+NF15-R,final,recalled,nobrand,aton q infant car seat,23C001000
+NF16-R,final,recalled,nobrand,avatar convertible car seat,05C001000
+NF17-R,final,recalled,brand,nuna rava car seat,24C002000
+NF18-R,final,recalled,nobrand,marathon convertible car seat,06C004000
+NF19-R,final,recalled,brand,combi coccoro car seat,16C006000
+NF20-R,final,recalled,brand,britax regent car seat,07C002000
+NF21-R,final,recalled,brand,evenflo symphony car seat,25C003000
+NF22-R,final,recalled,nobrand,prosport booster car seat,13C001000
+NF23-R,final,recalled,brand,baby trend hybrid 3-in-1 booster seat,23C004000
+NF24-R,final,recalled,typo,graco snugryde infant seat,07C011000
+NF25-R,final,recalled,nobrand,performance ride car seat,14C005000
+NF26-R,final,recalled,brand,evenflo titan car seat,26C001000
+NF27-R,final,recalled,brand,merritt angel guard angel ride,19C003000
+NF28-R,final,recalled,brand,graco comfortsport car seat,07C006000
+NF29-R,final,recalled,brand,graco ready ride car seat,15C001000
+NF30-R,final,recalled,brand,baby jogger vue lite infant car seat,15C002000
+NF01-S,final,similar,,britax highpoint booster,
+NF02-S,final,similar,,graco slimfit car seat,
+NF03-S,final,similar,,diono monterey booster,
+NF04-S,final,similar,,diono solana booster,
+NF05-S,final,similar,,safety 1st turn and go,
+NF06-S,final,similar,,inglesina darwin infant car seat,
+NF07-S,final,similar,,chicco kidfit booster,
+NF08-S,final,similar,,maxi cosi emme 360,
+NF09-S,final,similar,,chicco nextfit car seat,
+NF10-S,final,similar,,hiccapop booster seat,
+NF11-S,final,similar,,britax poplar car seat,
+NF12-S,final,similar,,nuna aace booster,
+NF13-S,final,similar,,baby trend ez lift infant seat,
+NF14-S,final,similar,,cosco finale booster,
+NF15-S,final,similar,,maxi cosi rodifix booster,
+NF16-S,final,similar,,nuna exec car seat,
+NF17-S,final,similar,,cosco topside booster,
+NF18-S,final,similar,,graco 4ever dlx car seat,
+NF19-S,final,similar,,bubblebum inflatable booster,
+NF20-S,final,similar,,uppababy knox car seat,
+NF21-S,final,similar,,cosco highrise booster,
+NF22-S,final,similar,,uppababy mesa car seat,
+NF23-S,final,similar,,baby trend cover me car seat,
+NF24-S,final,similar,,britax skyline booster,
+NF25-S,final,similar,,diono everett booster,
+NF26-S,final,similar,,chicco fit4 car seat,
+NF27-S,final,similar,,joie bold car seat,
+NF28-S,final,similar,,mifold grab and go booster,
+NF29-S,final,similar,,graco turn2me car seat,
+NF30-S,final,similar,,graco contender 65,
+NF01-E,final,everyday,,play mat,
+NF02-E,final,everyday,,backless booster,
+NF03-E,final,everyday,,car seat travel bag,
+NF04-E,final,everyday,,bouncer seat,
+NF05-E,final,everyday,,kick mat,
+NF06-E,final,everyday,,car seat toys,
+NF07-E,final,everyday,,ice scraper,
+NF08-E,final,everyday,,car seat protector,
+NF09-E,final,everyday,,jumper cables,
+NF10-E,final,everyday,,seat belt cover,
+NF11-E,final,everyday,,toddler car seat,
+NF12-E,final,everyday,,car seat base,
+NF13-E,final,everyday,,baby mirror for car,
+NF14-E,final,everyday,,stroller organizer,
+NF15-E,final,everyday,,kids neck pillow,
