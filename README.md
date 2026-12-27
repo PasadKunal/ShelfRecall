@@ -9,15 +9,16 @@ manufacturer can't contact them about a recall.
 **Try it:** https://shelfrecall.vercel.app. The first check can take about a minute
 if nobody has used it recently.
 
-**Status:** early. It checks lists against CPSC recalls for household goods, and
-USDA notices for meat, poultry and eggs from the last five years. Both are updated
-daily. Other food, medicine, vehicle and most car seat recalls are not covered.
+**Status:** early. It checks lists against CPSC recalls for household goods, FDA's
+public notices for food, medicine and cosmetics, and USDA notices for meat, poultry
+and eggs. FDA and USDA go back five years. All are updated daily. Vehicles and most
+car seats are not covered, and FDA's public notices don't include every FDA recall.
 
-**Accuracy:** it found 76 of 100 recalled household products in our test, so it
-still misses about one in four. It flagged 19 of 100 similar products that were
-not recalled, and none of 144 unrelated items. For meat, poultry and eggs it found
-31 of 40. We wrote the test lines ourselves, so real lists may do worse. See the
-[accuracy page](https://shelfrecall.vercel.app/accuracy) or [the full
+**Accuracy:** in our tests it found 79 of 100 recalled household products, 33 of 40
+FDA products and 35 of 40 USDA products, so it still misses about one in five. It
+also flags some similar products that were not recalled. We wrote the test lines
+ourselves, so real lists may do worse. See the [accuracy
+page](https://shelfrecall.vercel.app/accuracy) or the [full
 results](eval/results.md).
 
 ## Ground rules
@@ -49,8 +50,9 @@ python -m shelfrecall_fetchers.migrate
 python -m shelfrecall_fetchers.load
 ```
 
-This downloads every CPSC recall since 1973, about 28 MB, and all USDA notices, about
-13 MB. Add `--source fsis` to load only one of them. Running it again
+This downloads every CPSC recall since 1973, about 28 MB, all USDA
+notices, about 13 MB, and FDA's public notices. FDA takes about six minutes, because
+its site asks for 30 seconds between requests. Add `--source cpsc` to load only one. Running it again
 updates what is already there. `migrate` applies any new files in
 [db/migrations](db/migrations), so run both again after adding one.
 
@@ -98,4 +100,5 @@ them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).
 ## License
 
 The code is available under the [MIT License](LICENSE). Recall notices come from
-the U.S. Consumer Product Safety Commission and the U.S. Department of Agriculture.
+the U.S. Consumer Product Safety Commission, the U.S. Food and Drug Administration and
+the U.S. Department of Agriculture.

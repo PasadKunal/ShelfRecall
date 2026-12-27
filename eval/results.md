@@ -4,6 +4,49 @@ Ranges in brackets show where the true rate plausibly falls (95% interval).
 The lines were written by the project, not by real users. See
 [how they were written](README.md#how-the-lines-were-written).
 
+## Current scores, December 27, 2026
+
+Commit `6e23870`: 10,144 CPSC, 1,049 FDA and 333 USDA notices, all searched together.
+
+| Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) |
+| --- | --- | --- | --- |
+| Catch rate | 79 of 100 (70% to 86%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) |
+| Precision of "Likely match" | 14 of 17 (59% to 94%) | 2 of 2 | 1 of 1 |
+| False flags, similar products | 20 of 100 (13% to 29%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) |
+| False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set |
+| False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) |
+
+| Tuning half | Household goods | FDA | USDA |
+| --- | --- | --- | --- |
+| Catch rate | 72 of 100 | 31 of 40 | 38 of 40 |
+| False flags, similar products | 16 of 100 | 2 of 40 | 4 of 40 |
+| False flags, unrelated items | 2 of 50 | not in this set | not in this set |
+| False flags, everyday items | 2 of 94 | 0 of 40 | 2 of 40 |
+
+Household goods in the final half by how the line was typed:
+
+| Style | Final half |
+| --- | --- |
+| With a model number | 13 of 14 |
+| Brand and product | 47 of 52 |
+| Brand with a typo | 11 of 13 |
+| No brand | 8 of 21 |
+
+The catch rate goal of 95% is still not met for any of them.
+
+**How independent these are.** The FDA final half was scored once, after the rules were
+fixed. The other two final halves had been scored before, so read their changes as a
+check that nothing broke. Every line was written by the project, with the notices at
+hand.
+
+### A bug these scores uncovered
+
+The USDA final half gave 31 of 40 in one run and 32 in another, with the same code and data.
+When a misspelled word was close to several brands, the matcher used whichever one the
+database returned first, and that order can change after a reload. The same list could
+get a different answer. It now takes the closest spelling, then the alphabet. The
+scores are the same under different query plans, and a test checks that.
+
 ## Meat, poultry and eggs, December 27, 2026
 
 The second matcher after USDA was added: 333 USDA notices from the last five years,

@@ -82,12 +82,19 @@ before they were scored. The similar products were searched in all USDA notices 
 the last five years, and four that were or might be recalled were replaced. Score them
 with `python eval/score.py tuning --set usda`.
 
+## Other food, medicine and cosmetics
+
+Added on December 27, 2026, with the FDA notices. `fda.csv` was made the same way as
+`usda.csv`: 240 lines, picked at random with one recall per company, and committed
+before scoring. One similar product turned out to be recalled and was replaced. Score
+them with `python eval/score.py tuning --set fda`.
+
 ## Files
 
 - `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
 - `lines.csv` holds the 500 lines. `recall_number` is the right notice, and is
   empty when the product wasn't recalled.
-- `everyday.csv` and `usda.csv` hold the items described above.
+- `everyday.csv`, `usda.csv` and `fda.csv` hold the items described above.
 - `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
   list misses for the final half.
 
