@@ -15,6 +15,18 @@ manufacturer can't contact them about a recall.
 - Every match links to the official notice.
 - A list is not stored unless the person chooses to save it.
 
+## Database
+
+Requires Docker.
+
+```bash
+docker compose up -d --wait
+docker compose exec -T db psql -U shelfrecall < db/tests/schema_test.sql
+```
+
+This starts Postgres on port 5432 and creates the tables in
+[db/migrations](db/migrations).
+
 ## Feed test
 
 Requires Python 3.11 or newer.
