@@ -1,0 +1,25 @@
+name: shelfrecall
+
+services:
+  db:
+    # Postgres with pgvector, which the meaning search will need later.
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: shelfrecall
+      POSTGRES_USER: shelfrecall
+      # Local development only. The port is not reachable from other machines.
+      POSTGRES_PASSWORD: shelfrecall
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Runs once, when the database is first created.
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "shelfrecall"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
