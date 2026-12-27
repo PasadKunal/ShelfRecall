@@ -4,7 +4,7 @@ Usage: python eval/score.py tuning [--set usda] [--misses]
        python eval/score.py final [--set usda]
 
 The sets are household goods (cpsc, the default), meat, poultry and eggs (usda),
-and other food, medicine and cosmetics (fda).
+other food, medicine and cosmetics (fda), and child car seats (nhtsa).
 
 Needs the api package installed and the local database loaded.
 """
@@ -113,7 +113,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("half", choices=["tuning", "final"])
     parser.add_argument("--misses", action="store_true", help="show wrong answers")
-    parser.add_argument("--set", choices=["cpsc", "usda", "fda"], default="cpsc")
+    parser.add_argument("--set", choices=["cpsc", "usda", "fda", "nhtsa"], default="cpsc")
     args = parser.parse_args()
     if args.misses and args.half == "final":
         parser.error("Looking at misses in the final half would spoil it.")
