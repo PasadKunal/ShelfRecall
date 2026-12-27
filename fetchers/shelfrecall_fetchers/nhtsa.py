@@ -39,8 +39,9 @@ def _nice(name: str) -> str:
     """"SAFETY 1ST" -> "Safety 1st", but codes such as "LX" and "E9L54E7" stay."""
     words = clean_text(name).split()
     return " ".join(
-        word.capitalize()
-        if re.fullmatch(r"\d+(?:ST|ND|RD|TH)|[^\d]{4,}", word)
+        re.sub(r"[A-Z]+", lambda part: part.group().capitalize(), word)
+        if re.fullmatch(r"[^\d]*[AEIOUY][^\d]*|[^\d]{4,}", word)
+        else word.lower() if re.fullmatch(r"\d+(?:ST|ND|RD|TH)|\d-IN-\d", word)
         else word
         for word in words
     )
@@ -52,7 +53,9 @@ def _codes(models: list[str]) -> list[str]:
     return [
         code
         for code in found
-        if len(code) >= 4 and re.search(r"\d", code) and not re.fullmatch(r"(?:19|20)\d\d", code)
+        if len(code) >= 4
+        and re.search(r"\d", code)
+        and not re.fullmatch(r"(?:19|20)\d\d|\d-IN-\d", code)
     ]
 
 

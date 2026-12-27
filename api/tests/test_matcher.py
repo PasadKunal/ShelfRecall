@@ -1,4 +1,5 @@
 import pytest
+from conftest import add_recall, index_words
 
 from shelfrecall_api import matcher
 from shelfrecall_api.matcher import Answer, check_item
@@ -81,3 +82,28 @@ def test_a_word_used_in_notices_is_not_a_typo(connection):
     connection.execute("INSERT INTO word_counts VALUES ('shake', 2)")
     connection.execute("INSERT INTO recall_brands SELECT id, 'snakes' FROM recalls LIMIT 1")
     assert "snakes" not in matcher._read_line(connection, "frozen shakes").brands
+
+
+def test_a_brand_with_a_number_in_it_is_not_a_model(connection):
+    add_recall(
+        connection, "T-9", "Zorb 1st Recalls Gates", "Gates", ["zorb 1st"], text="Zorb 1st gates."
+    )
+    index_words(connection)
+    assert "ZORB1ST" not in matcher._read_line(connection, "zorb 1st gates").models
+    assert check_item(connection, "zorb 1st gates").answer != Answer.LIKELY
+
+
+def test_words_every_car_seat_shares_do_not_point_to_one(connection):
+    add_recall(
+        connection,
+        "T-10",
+        "Zorbex car seats: Trundle 22-999",
+        "Trundle Convertible Child car seat",
+        ["zorbex"],
+        models=["22-999"],
+        source="nhtsa",
+    )
+    index_words(connection)
+    assert check_item(connection, "convertible car seat").answer == Answer.NONE
+    assert check_item(connection, "trundle car seat").answer == Answer.CHECK
+    assert check_item(connection, "car seat 22-999").answer == Answer.LIKELY

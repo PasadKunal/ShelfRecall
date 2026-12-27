@@ -33,6 +33,25 @@ def add_recall(
         )
 
 
+def index_words(connection):
+    """The same word index the fetchers build, over the made-up recalls."""
+    connection.execute("DELETE FROM recall_words")
+    connection.execute(
+        """
+        INSERT INTO recall_words
+        SELECT r.id, setweight(to_tsvector('english', r.title || ' ' || p.name), 'A')
+        FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
+        """
+    )
+    connection.execute("DELETE FROM word_counts")
+    connection.execute(
+        """
+        INSERT INTO word_counts
+        SELECT word, ndoc FROM ts_stat('SELECT words FROM recall_words')
+        """
+    )
+
+
 @pytest.fixture
 def connection():
     url = os.environ.get("DATABASE_URL")
@@ -63,21 +82,7 @@ def connection():
     )
     add_recall(connection, "T-3", "Vextor Recalls Fans", "Folding Stroller Clip Fans", ["vextor"])
     add_recall(connection, "T-4", "Kwopel Recalls Pizza", "Kwopel Pizza", ["kwopel"], source="fsis")
-    # The same word index the fetchers build, over the made-up recalls.
-    connection.execute(
-        """
-        INSERT INTO recall_words
-        SELECT r.id, setweight(to_tsvector('english', r.title || ' ' || p.name), 'A')
-        FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
-        """
-    )
-    connection.execute("DELETE FROM word_counts")
-    connection.execute(
-        """
-        INSERT INTO word_counts
-        SELECT word, ndoc FROM ts_stat('SELECT words FROM recall_words')
-        """
-    )
+    index_words(connection)
     yield connection
     connection.rollback()
     connection.close()

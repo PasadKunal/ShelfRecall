@@ -28,6 +28,10 @@ def test_model_codes_ignore_punctuation():
     assert "ZL2672112" in model_codes("blinds zl-26721-12")
 
 
+def test_three_in_one_is_not_a_model():
+    assert model_codes("booster 3-in-1") == set()
+
+
 def test_barcodes():
     assert barcodes("toy 0-12345-67890-5") == ["12345678905"]
     assert barcodes("crib model 510830") == []

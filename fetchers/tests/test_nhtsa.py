@@ -38,9 +38,10 @@ def test_rows_of_one_campaign_become_one_recall():
 
 
 def test_codes_in_model_names_are_model_numbers():
-    [recall] = parse_recalls([row("CHAPERONE E9L692L COWMOOF"), row("22-325 DTA"), row("RIDER 35")])
+    [recall] = parse_recalls([row("CHAPERONE E9L692L COWMOOF"), row("22-325 DTA"), row("MY RIDE 3-IN-1")])
     assert recall.models == ["ZX-100", "ZX-200", "E9L692L", "22-325"]
     assert recall.products[0].name == "Chaperone E9L692L Cowmoof"
+    assert recall.products[2].name == "My Ride 3-in-1"
 
 
 def test_a_long_list_of_models_is_shortened_in_the_title():

@@ -4,7 +4,7 @@ import re
 
 _UNITS = re.compile(
     r"\d+(?:v|w|kw|mah|in|inch|ft|cm|mm|oz|lb|lbs|kg|g|ml|l|gal|qt|pk|pack|pc|pcs|ct|"
-    r"piece|pieces|t|m|mo|months?|yrs?|years?|st|nd|rd|th|x\d+)"
+    r"piece|pieces|t|m|mo|months?|yrs?|years?|st|nd|rd|th|x\d+|in\d+)"
 )
 
 _SAME_THING = {
@@ -45,12 +45,19 @@ def barcodes(text: str) -> list[str]:
     return [re.sub(r"\D", "", run).lstrip("0") for run in runs]
 
 
+def _is_size(token: str) -> bool:
+    return bool(_UNITS.fullmatch(re.sub(r"[-/.]", "", token).lower()))
+
+
 def model_codes(text: str) -> set[str]:
     """Return anything that could be a model number, letters and digits only."""
     tokens = re.findall(r"[A-Za-z0-9]+(?:[-/.][A-Za-z0-9]+)*", text)
     # "CR 100" may be how someone typed CR-100, so neighbours are joined too.
+    # "Safety 1st" and "crib 5lb" are not codes, so sizes stay on their own.
     joined = [
-        a + b for a, b in zip(tokens, tokens[1:], strict=False) if a.isalpha() != b.isalpha()
+        a + b
+        for a, b in zip(tokens, tokens[1:], strict=False)
+        if a.isalpha() != b.isalpha() and not (_is_size(a) or _is_size(b))
     ]
     codes = set()
     for token in tokens + joined:

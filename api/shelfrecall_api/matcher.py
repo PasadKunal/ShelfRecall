@@ -48,6 +48,11 @@ _DESCRIBING = {
     wooden wood metal plastic electric portable color""".split()
 }
 
+# Every car seat notice is about a car seat, so these don't point to one of them.
+_CAR_SEAT_WORDS = {
+    stem(word) for word in "car seat booster convertible base cover carrier travel".split()
+}
+
 
 class Answer(StrEnum):
     LIKELY = "Likely match"
@@ -137,7 +142,10 @@ def _read_line(connection: psycopg.Connection, item: str) -> _Line:
         )
         brands |= {brand: (word,) for (brand,) in rows if is_typo(word, brand)}
 
-    return _Line(tokens, common, barcodes(item), model_codes(item), code_parts(item), brands)
+    # "Safety 1st" and "4moms" look like model numbers but are names.
+    names = {"".join(typed).upper() for typed in brands.values()}
+    models = model_codes(item) - names
+    return _Line(tokens, common, barcodes(item), models, code_parts(item), brands)
 
 
 def _fits(connection: psycopg.Connection, line: _Line) -> dict[int, float]:
@@ -220,7 +228,7 @@ def _notice_codes(notice: str) -> frozenset[str]:
 
 def _is_distinctive(code: str) -> bool:
     """"255" could be anything. "ZL2672112" could not."""
-    return len(code) >= 6 or (len(code) >= 4 and not code.isdigit())
+    return len(code) >= 5 or (len(code) >= 4 and not code.isdigit())
 
 
 def _score(line: _Line, row: tuple, fit: float) -> Match | None:
@@ -265,6 +273,8 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
         similar = product_words and fit >= FIT_WITH_BRAND
     else:
         similar = len(product_words) >= WORDS_WITHOUT_BRAND and fit >= FIT_WITHOUT_BRAND
+        if source == "nhtsa" and not product_words - _CAR_SEAT_WORDS:
+            similar = False
     if similar:
         reasons.append("Similar description")
         # Food has lot codes instead of model numbers.
