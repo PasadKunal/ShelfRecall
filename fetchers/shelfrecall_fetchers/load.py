@@ -15,6 +15,7 @@ from pathlib import Path
 import psycopg
 
 from . import feeds
+from .brands import rebuild_brands
 from .cpsc import Recall, parse_recall
 
 LOCAL_DATABASE = "postgresql://shelfrecall:shelfrecall@127.0.0.1:5432/shelfrecall"
@@ -80,6 +81,7 @@ def main() -> None:
     # Leaving this block commits. An error inside it saves nothing.
     with psycopg.connect(os.environ.get("DATABASE_URL", LOCAL_DATABASE)) as connection:
         count = save_recalls(connection, recalls)
+        rebuild_brands(connection)
     print(f"Saved {count} CPSC recalls")
 
 
