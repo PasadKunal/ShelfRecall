@@ -25,7 +25,24 @@ docker compose exec -T db psql -U shelfrecall < db/tests/schema_test.sql
 ```
 
 This starts Postgres on port 5432 and creates the tables in
-[db/migrations](db/migrations).
+[db/migrations](db/migrations). Migrations only run by themselves on a new
+database. To add a later one to an existing database:
+
+```bash
+docker compose exec -T db psql -U shelfrecall < db/migrations/002_codes_on_recalls.sql
+```
+
+## Load recalls
+
+With the database running and the Python setup below done:
+
+```bash
+cd fetchers
+python -m shelfrecall_fetchers.load
+```
+
+This downloads every CPSC recall since 1973, about 28 MB. Running it again
+updates what is already there.
 
 ## Feed test
 
