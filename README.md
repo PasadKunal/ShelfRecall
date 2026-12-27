@@ -6,8 +6,8 @@ ShelfRecall is meant for places that handle donated or used goods, such as food
 pantries, thrift stores and daycares. They have no purchase records, so a
 manufacturer can't contact them about a recall.
 
-**Status:** early. Lists can be checked from the command line against CPSC recalls.
-There is no website yet, and accuracy has not been measured. Food, medicine,
+**Status:** early. The website runs locally and checks lists against CPSC recalls.
+It is not hosted yet, and accuracy has not been measured. Food, medicine,
 vehicle and most car seat recalls are not covered.
 
 ## Ground rules
@@ -60,6 +60,18 @@ http://127.0.0.1:8000/docs. Lists sent to it are not saved or logged.
 
 The rules are explained in
 [docs/decisions/0002-matching-rules.md](docs/decisions/0002-matching-rules.md).
+
+## Website
+
+Requires Node.js 22.18 or newer. With the web API running:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Set `API_URL` if the API is not on port 8000.
 
 ## Feed test
 
