@@ -19,6 +19,8 @@ from shelfrecall_api.check import LOCAL_DATABASE
 from shelfrecall_api.matcher import Answer, Result, check_item
 
 LINES = Path(__file__).parent / "lines.csv"
+# Added later, see results.md. None of these is a recalled product.
+EVERYDAY = Path(__file__).parent / "everyday.csv"
 
 
 @dataclass(frozen=True)
@@ -81,7 +83,7 @@ def measure(scored: list[tuple[Line, Result]]) -> dict[str, Rate]:
         "Catch rate": share([is_caught(*pair) for pair in recalled]),
         "Precision of Likely match": share([is_right_likely(*pair) for pair in likely]),
     }
-    for kind in ("similar", "unrelated"):
+    for kind in ("similar", "unrelated", "everyday"):
         flags = [result.answer is not Answer.NONE for _, result in groups[kind]]
         rates[f"False flags, {kind}"] = share(flags)
     for style in ("model", "brand", "typo", "nobrand"):
@@ -89,6 +91,15 @@ def measure(scored: list[tuple[Line, Result]]) -> dict[str, Rate]:
             [is_caught(line, result) for line, result in recalled if line.style == style]
         )
     return rates
+
+
+def read_lines() -> list[Line]:
+    with LINES.open(encoding="utf-8", newline="") as file:
+        lines = [Line(**row) for row in csv.DictReader(file)]
+    with EVERYDAY.open(encoding="utf-8", newline="") as file:
+        for number, row in enumerate(csv.DictReader(file), start=1):
+            lines.append(Line(f"E{number:03}", row["half"], "everyday", "", row["text"], ""))
+    return lines
 
 
 def main() -> None:
@@ -99,9 +110,7 @@ def main() -> None:
     if args.misses and args.half == "final":
         parser.error("Looking at misses in the final half would spoil it.")
 
-    with LINES.open(encoding="utf-8", newline="") as file:
-        lines = [line for line in (Line(**row) for row in csv.DictReader(file))
-                 if line.half == args.half]
+    lines = [line for line in read_lines() if line.half == args.half]
     url = os.environ.get("DATABASE_URL") or LOCAL_DATABASE
     with psycopg.connect(url) as connection:
         (recalls,) = connection.execute("SELECT count(*) FROM recalls").fetchone()
