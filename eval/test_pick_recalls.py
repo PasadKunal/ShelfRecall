@@ -5,7 +5,7 @@ from pick_recalls import ERAS, Recall, era, pick, write_csv
 
 
 def recall(number, year, brands):
-    return Recall(str(number), year, "", "", "", ("Crib",), frozenset(brands))
+    return Recall(str(number), year, ("Crib",), frozenset(brands))
 
 
 @pytest.fixture

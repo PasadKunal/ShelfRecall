@@ -2,8 +2,8 @@
 
 Usage: python eval/pick_recalls.py
 
-Writes picks.csv, the record of what was chosen, and one sheet per half to type
-lines into. It never overwrites them, so finished work can't be lost.
+Writes picks.csv, the record of what was chosen. It never overwrites it, because
+the lines in lines.csv were written for those recalls.
 """
 
 import csv
@@ -27,9 +27,6 @@ ERAS = {1973: 17, 2000: 30, 2010: 29, 2020: 24}
 class Recall:
     number: str
     year: int
-    title: str
-    description: str
-    url: str
     products: tuple[str, ...]
     brands: frozenset[str]
 
@@ -75,19 +72,14 @@ def pick(recalls: list[Recall]) -> dict[str, list[Recall]]:
 def read_recalls(connection: psycopg.Connection) -> list[Recall]:
     rows = connection.execute(
         """
-        SELECT r.recall_number, extract(year FROM r.recall_date)::int, r.title,
-               r.description, r.url,
+        SELECT r.recall_number, extract(year FROM r.recall_date)::int,
                ARRAY(SELECT name FROM recalled_products p
                      WHERE p.recall_id = r.id ORDER BY name),
                ARRAY(SELECT brand FROM recall_brands b WHERE b.recall_id = r.id)
         FROM recalls r WHERE r.source = 'cpsc'
         """
     )
-    return [Recall(*row[:5], tuple(row[5]), frozenset(row[6])) for row in rows]
-
-
-def shorten(text: str, limit: int = 500) -> str:
-    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " ..."
+    return [Recall(*row[:2], tuple(row[2]), frozenset(row[3])) for row in rows]
 
 
 def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
@@ -100,34 +92,21 @@ def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
 
 def main() -> None:
     picks_file = FOLDER / "picks.csv"
-    sheets = {half: FOLDER / f"{half}_recalled.csv" for half in ("final", "tuning")}
-    existing = [path.name for path in (picks_file, *sheets.values()) if path.exists()]
-    if existing:
-        raise SystemExit(f"Already there, so nothing was changed: {', '.join(existing)}")
+    if picks_file.exists():
+        raise SystemExit("picks.csv is already there, so nothing was changed.")
 
     url = os.environ.get("DATABASE_URL") or LOCAL_DATABASE
     with psycopg.connect(url) as connection:
         halves = pick(read_recalls(connection))
-
-    picks = []
-    for half, recalls in halves.items():
-        rows = []
-        for index, recall in enumerate(recalls, start=1):
-            # Spreadsheets turn recall number 07176 into 7176, so the sheet uses
-            # its own IDs and picks.csv links them to the notices.
-            line_id = f"{half[0].upper()}{index:03}"
-            product = min(recall.products, key=shuffle_key)
-            picks.append([line_id, half, recall.number, recall.year, product])
-            rows.append(
-                [line_id, "", product, recall.title, shorten(recall.description), recall.url]
-            )
-        write_csv(
-            sheets[half],
-            ["id", "what_you_would_type", "product", "title", "description", "link"],
-            rows,
-        )
+    picks = [
+        # Spreadsheets turn recall number 07176 into 7176, so each pick has its own ID.
+        [f"{half[0].upper()}{index:03}", half, recall.number, recall.year,
+         min(recall.products, key=shuffle_key)]
+        for half, recalls in halves.items()
+        for index, recall in enumerate(recalls, start=1)
+    ]
     write_csv(picks_file, ["id", "half", "recall_number", "year", "product"], picks)
-    print(f"Picked {len(picks)} recalls. Fill in {sheets['final'].name}.")
+    print(f"Picked {len(picks)} recalls.")
 
 
 if __name__ == "__main__":

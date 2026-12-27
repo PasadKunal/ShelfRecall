@@ -44,44 +44,36 @@ no longer a fair test and we have to say so.
 - **The writer doesn't run the matcher** on a line before it is final.
 - **Lines without a brand stay in.** The matcher can't catch most of them, and
   leaving them out would hide that. They are also reported as their own group.
-- **Every similar product is checked by hand** against CPSC. If it can't be
-  confirmed as not recalled, it is replaced.
+- **Every similar product is checked** against all CPSC notices. If it could be a
+  recalled one, it is replaced.
 
-## Who writes what
+## How the lines were written
 
-The final recalled lines are written by people who didn't write the matching
-rules, or at least before they look at its answers. The tuning lines can be
-drafted by anyone, since their score is never reported as the result.
+Changed on December 27, 2026, before any scoring. The first plan was for people
+who hadn't written the matching rules to type the final lines. That didn't
+happen: **the lines were written by the project, not collected from real users**,
+so the scores may be kinder than real life. To limit that:
 
-A good line is what someone would type while holding the item: a few words,
-usually lowercase, sometimes misspelled, often with no model number.
+- A script gave every recalled line a random style first: about 25% with a model
+  number, 45% brand and product, 10% with a typo and 20% with no brand. When a
+  product has no printed model number, the line uses brand and product instead.
+  These shares are a guess at how people type, so scores are also shown per style.
+- All 500 lines were committed before the matcher was run on any of them.
+- Each similar product comes from the same brand as a recalled one, or is the
+  same kind of product. Its brand and product were searched in all CPSC notices,
+  and lines that fit a real recall were replaced. "Not recalled" means not found
+  in CPSC data.
 
-## Filling in the sheets
+Lines from real thrift store or pantry lists would be a better test, and should
+replace these when we can get them.
 
-`pick_recalls.py` chose the recalls and made `final_recalled.csv` and
-`tuning_recalled.csv`. In the `what_you_would_type` column:
+## Files
 
-- Picture the item in your hands, with only its label to read. Type what you
-  would type into the site.
-- Vary it as people do. Leave out the model, or even the brand, when you think
-  most people would.
-- Don't copy the official product name, and don't fix honest typos.
-- Don't try the line on the site first.
-- Leave the other columns alone. The `id` links each line to its recall in
-  `picks.csv`.
-
-## File format
-
-`lines.csv`, with one line per row:
-
-| Column | Meaning |
-| --- | --- |
-| `text` | What was typed |
-| `type` | `recalled`, `similar` or `unrelated` |
-| `half` | `tuning` or `final` |
-| `recall_numbers` | The right notices, separated by spaces. Empty if not recalled |
-| `writer` | Initials, or `draft` |
-| `note` | Why a similar product isn't covered, with a link |
+- `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
+- `lines.csv` holds the 500 lines. `recall_number` is the right notice, and is
+  empty when the product wasn't recalled.
+- `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
+  list misses for the final half.
 
 ## Order of work
 
