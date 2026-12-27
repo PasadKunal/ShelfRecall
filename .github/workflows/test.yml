@@ -39,6 +39,7 @@ jobs:
         working-directory: fetchers
       - run: pytest -q
         working-directory: api
+      - run: pytest -q eval
 
   web:
     runs-on: ubuntu-latest
