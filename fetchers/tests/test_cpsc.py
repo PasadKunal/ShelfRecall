@@ -2,7 +2,8 @@ from datetime import date
 
 import pytest
 
-from shelfrecall_fetchers.cpsc import Product, clean_text, clean_url, parse_recall
+from shelfrecall_fetchers.cpsc import clean_url, parse_recall
+from shelfrecall_fetchers.recall import Product, clean_text
 
 
 def raw_recall(**changes):

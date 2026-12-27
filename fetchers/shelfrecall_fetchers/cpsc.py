@@ -1,39 +1,10 @@
 """Turn raw CPSC records into clean recalls."""
 
-import html
 import re
-from dataclasses import dataclass
 from datetime import date
 
 from .extract import extract_models, extract_upcs
-
-
-@dataclass(frozen=True)
-class Product:
-    name: str
-    product_type: str
-
-
-@dataclass(frozen=True)
-class Recall:
-    source: str
-    recall_number: str
-    title: str
-    description: str
-    hazard: str
-    remedy: str
-    recall_date: date
-    url: str
-    models: list[str]
-    upcs: list[str]
-    products: list[Product]
-
-
-def clean_text(value: str | None) -> str:
-    """Remove HTML and collapse runs of whitespace."""
-    text = html.unescape(value or "")
-    text = re.sub(r"</?[a-zA-Z][^>]*>", " ", text)
-    return " ".join(text.split())
+from .recall import Product, Recall, clean_text
 
 
 def clean_url(value: str) -> str:

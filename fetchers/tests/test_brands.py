@@ -51,3 +51,9 @@ def test_notice_words_leave_out_the_hazard(connection):
     assert counts == {"zorbex": 1, "recal": 1, "crib": 1, "oak": 1} or counts == {
         "zorbex": 1, "recall": 1, "crib": 1, "oak": 1
     }
+
+
+def test_makers_named_by_the_source_are_brands():
+    makers = ["Zorbex Meats, Inc."]
+    assert "zorbex meats" in find_brands("Ohio Firm Recalls Cribs", [], COMMON, makers)
+    assert "ohio firm" not in find_brands("Ohio Firm Recalls Cribs", [], COMMON, makers)

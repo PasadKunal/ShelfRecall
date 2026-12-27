@@ -1,6 +1,6 @@
 """Work out which words in the notices are brand names.
 
-CPSC has no brand field. But notices write ordinary words in lowercase ("the
+There is no brand field. But notices write ordinary words in lowercase ("the
 crib") and names with a capital ("Graco"), so counting both tells them apart.
 """
 
@@ -15,7 +15,7 @@ _WORD = re.compile(r"[A-Za-z][A-Za-z'’]*[A-Za-z]")
 
 # Capitalized in notices, but they don't identify a maker.
 _NOT_BRANDS = set(
-    """cpsc announce announces recall recalls recalled inc llc ltd co corp corporation
+    """cpsc fsis usda announce announces recall recalls recalled inc llc ltd co corp corporation
     company companies group international industries enterprises usa us america american
     north china elite pro plus series amazon trading imports technologies technology
     design designs brands store stores products world super ii iii john
@@ -53,7 +53,15 @@ def find_common_words(texts: Iterable[str]) -> set[str]:
     }
 
 
-def find_brands(title: str, names: list[str], common: set[str]) -> set[str]:
+def _add_maker(brands: set[str], maker: str) -> None:
+    name = _COMPANY_ENDINGS.sub("", normalize(maker))
+    if name and len(name.split()) <= 4 and name not in _NOT_BRANDS:
+        brands.add(name)
+
+
+def find_brands(
+    title: str, names: list[str], common: set[str], makers: Iterable[str] = ()
+) -> set[str]:
     # What follows is the hazard or the shop, not the maker.
     title = re.split(rf"{_HAZARD}| Sold ", title, flags=re.IGNORECASE)[0]
 
@@ -65,10 +73,12 @@ def find_brands(title: str, names: list[str], common: set[str]) -> set[str]:
     # Full company names catch brands made of ordinary words, like "Old Navy".
     for pattern in _MAKER:
         if match := pattern.search(title):
-            maker = _COMPANY_ENDINGS.sub("", normalize(match.group(1)))
-            if maker and len(maker.split()) <= 4 and maker not in _NOT_BRANDS:
-                brands.add(maker)
+            # "Ohio Firm Recalls" names no one.
+            if not re.search(r"\b(?:Firm|Establishment)$", match.group(1)):
+                _add_maker(brands, match.group(1))
             break
+    for maker in makers:
+        _add_maker(brands, maker)
     return brands
 
 
@@ -102,12 +112,12 @@ def rebuild_brands(connection: psycopg.Connection) -> int:
     rows = connection.execute(
         """
         SELECT r.id, r.title, concat_ws(' ', r.description, r.hazard, r.remedy),
-               array_agg(p.name)
+               array_agg(p.name), r.makers
         FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
         GROUP BY r.id
         """
     ).fetchall()
-    common = find_common_words(text for _, _, text, _ in rows)
+    common = find_common_words(text for _, _, text, *_ in rows)
     count = 0
     with connection.cursor() as cursor:
         cursor.execute("DELETE FROM common_words")
@@ -116,8 +126,8 @@ def rebuild_brands(connection: psycopg.Connection) -> int:
             for word in common:
                 copy.write_row((word,))
         with cursor.copy("COPY recall_brands (recall_id, brand) FROM STDIN") as copy:
-            for recall_id, title, _, names in rows:
-                for brand in find_brands(title, names, common):
+            for recall_id, title, _, names, makers in rows:
+                for brand in find_brands(title, names, common, makers):
                     copy.write_row((recall_id, brand))
                     count += 1
     return count

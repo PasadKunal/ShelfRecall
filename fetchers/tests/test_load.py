@@ -3,8 +3,8 @@
 from dataclasses import replace
 from datetime import date
 
-from shelfrecall_fetchers.cpsc import Product, Recall
-from shelfrecall_fetchers.load import save_recalls
+from shelfrecall_fetchers.load import remove_old_food, save_recalls
+from shelfrecall_fetchers.recall import Product, Recall
 
 CRIB = Recall(
     source="cpsc",
@@ -55,3 +55,15 @@ def test_products_stay_with_their_own_recall(connection):
 
 def test_saving_nothing_is_fine(connection):
     assert save_recalls(connection, []) == 0
+
+
+def test_only_old_food_notices_are_removed(connection):
+    old = replace(CRIB, recall_date=date(2015, 1, 1))
+    food = replace(old, source="fsis", recall_number="TEST-LOAD-OLD")
+    recent = replace(food, recall_number="TEST-LOAD-NEW", recall_date=date(2025, 1, 1))
+    save_recalls(connection, [old, food, recent])
+    remove_old_food(connection, date(2026, 12, 27))
+    rows = connection.execute(
+        "SELECT recall_number FROM recalls WHERE recall_number LIKE 'TEST-LOAD-%' ORDER BY 1"
+    ).fetchall()
+    assert rows == [("TEST-LOAD-1",), ("TEST-LOAD-NEW",)]
