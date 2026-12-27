@@ -1,0 +1,127 @@
+"""Score the matcher on the test set.
+
+Usage: python eval/score.py tuning [--misses]
+       python eval/score.py final
+
+Needs the api package installed and the local database loaded.
+"""
+
+import argparse
+import csv
+import os
+from collections import defaultdict
+from dataclasses import dataclass
+from math import sqrt
+from pathlib import Path
+
+import psycopg
+from shelfrecall_api.check import LOCAL_DATABASE
+from shelfrecall_api.matcher import Answer, Result, check_item
+
+LINES = Path(__file__).parent / "lines.csv"
+
+
+@dataclass(frozen=True)
+class Line:
+    id: str
+    half: str
+    type: str
+    style: str
+    text: str
+    recall_number: str
+
+
+@dataclass(frozen=True)
+class Rate:
+    hits: int
+    total: int
+
+    def __str__(self) -> str:
+        if not self.total:
+            return "no lines"
+        low, high = self.interval()
+        return (
+            f"{self.hits / self.total:6.1%}  ({self.hits} of {self.total}, "
+            f"likely between {low:.0%} and {high:.0%})"
+        )
+
+    def interval(self) -> tuple[float, float]:
+        """95% Wilson interval: the range the true rate plausibly falls in."""
+        z, n, p = 1.96, self.total, self.hits / self.total
+        middle = p + z * z / (2 * n)
+        spread = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+        return (middle - spread) / (1 + z * z / n), (middle + spread) / (1 + z * z / n)
+
+
+def is_caught(line: Line, result: Result) -> bool:
+    """The right notice has to be among those shown, not just any notice."""
+    return line.recall_number in {match.recall_number for match in result.matches}
+
+
+def is_right_likely(line: Line, result: Result) -> bool:
+    """A "Likely match" is right when it points to the right notice."""
+    return any(
+        match.answer is Answer.LIKELY and match.recall_number == line.recall_number
+        for match in result.matches
+    )
+
+
+def share(checks: list[bool]) -> Rate:
+    return Rate(sum(checks), len(checks))
+
+
+def measure(scored: list[tuple[Line, Result]]) -> dict[str, Rate]:
+    groups: dict[str, list[tuple[Line, Result]]] = defaultdict(list)
+    for line, result in scored:
+        groups[line.type].append((line, result))
+    recalled = groups["recalled"]
+    likely = [(line, r) for line, r in scored if r.answer is Answer.LIKELY]
+
+    rates = {
+        "Catch rate": share([is_caught(*pair) for pair in recalled]),
+        "Precision of Likely match": share([is_right_likely(*pair) for pair in likely]),
+    }
+    for kind in ("similar", "unrelated"):
+        flags = [result.answer is not Answer.NONE for _, result in groups[kind]]
+        rates[f"False flags, {kind}"] = share(flags)
+    for style in ("model", "brand", "typo", "nobrand"):
+        rates[f"Catch rate, {style}"] = share(
+            [is_caught(line, result) for line, result in recalled if line.style == style]
+        )
+    return rates
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("half", choices=["tuning", "final"])
+    parser.add_argument("--misses", action="store_true", help="show wrong answers")
+    args = parser.parse_args()
+    if args.misses and args.half == "final":
+        parser.error("Looking at misses in the final half would spoil it.")
+
+    with LINES.open(encoding="utf-8", newline="") as file:
+        lines = [line for line in (Line(**row) for row in csv.DictReader(file))
+                 if line.half == args.half]
+    url = os.environ.get("DATABASE_URL") or LOCAL_DATABASE
+    with psycopg.connect(url) as connection:
+        (recalls,) = connection.execute("SELECT count(*) FROM recalls").fetchone()
+        scored = [(line, check_item(connection, line.text)) for line in lines]
+
+    print(f"{args.half} half: {len(lines)} lines against {recalls} recalls\n")
+    for name, rate in measure(scored).items():
+        print(f"{name:<27}{rate}")
+    if args.misses:
+        print()
+        for line, result in scored:
+            wrong = (
+                not is_caught(line, result)
+                if line.type == "recalled"
+                else result.answer is not Answer.NONE
+            )
+            if wrong:
+                shown = result.matches[0].title[:70] if result.matches else ""
+                print(f"{line.id:<8}{line.text:<44}{result.answer}  {shown}")
+
+
+if __name__ == "__main__":
+    main()
