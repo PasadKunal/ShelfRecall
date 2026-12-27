@@ -3,6 +3,8 @@ services:
     name: shelfrecall-api
     runtime: python
     plan: free
+    # Same place as the database. This can't be changed after the first launch.
+    region: ohio
     rootDir: api
     buildCommand: pip install .
     startCommand: uvicorn shelfrecall_api.app:app --host 0.0.0.0 --port $PORT
