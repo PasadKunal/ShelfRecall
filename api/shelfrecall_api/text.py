@@ -19,6 +19,7 @@ _SAME_THING = {
     "buggy": "stroller",
     "barbecue": "grill",
     "bbq": "grill",
+    "loave": "loaf",
 }
 
 

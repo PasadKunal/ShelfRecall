@@ -60,3 +60,23 @@ def test_match_links_to_the_notice_and_gives_reasons(connection):
 def test_advice_fits_the_kind_of_product(connection):
     assert "lot code" in " ".join(check_item(connection, "kwopel pizza").matches[0].reasons)
     assert "model number" in " ".join(check_item(connection, "zorbex crib").matches[0].reasons)
+
+
+def test_a_typo_goes_to_the_closest_brand_whatever_the_query_plan(connection):
+    for brand in ("zorbexx", "zorbez", "zorbax"):
+        connection.execute(
+            "INSERT INTO recall_brands SELECT id, %s FROM recalls WHERE recall_number = 'T-2'",
+            (brand,),
+        )
+    answers = []
+    for setting in ("on", "off"):
+        connection.execute(f"SET LOCAL enable_hashagg = {setting}")
+        answers.append(check_item(connection, "zorbexq crib"))
+    assert answers[0] == answers[1]
+    assert answers[0].matches[0].recall_number == "T-1"
+
+
+def test_a_word_used_in_notices_is_not_a_typo(connection):
+    connection.execute("INSERT INTO word_counts VALUES ('shake', 2)")
+    connection.execute("INSERT INTO recall_brands SELECT id, 'snakes' FROM recalls LIMIT 1")
+    assert "snakes" not in matcher._read_line(connection, "frozen shakes").brands

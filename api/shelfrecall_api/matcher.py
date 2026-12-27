@@ -105,14 +105,35 @@ def _read_line(connection: psycopg.Connection, item: str) -> _Line:
     )
     brands = {brand: phrases[brand] for (brand,) in rows}
 
-    # Only look for typos in words that mean nothing to us as typed.
-    understood = common | {word for typed in brands.values() for word in typed}
+    # Only look for typos in words that mean nothing to us as typed. If notices
+    # use a word, such as "shakes", it isn't a misspelling of a brand.
+    in_notices = connection.execute(
+        """
+        SELECT typed FROM unnest(%s::text[]) AS typed
+        WHERE EXISTS (SELECT FROM word_counts
+                      WHERE word = ANY(tsvector_to_array(to_tsvector('english', typed)))
+                        AND notices >= 2)
+        """,
+        (tokens,),
+    )
+    understood = (
+        common
+        | {word for typed in brands.values() for word in typed}
+        | {word for (word,) in in_notices}
+    )
     connection.execute("SELECT set_config('pg_trgm.similarity_threshold', '0.2', true)")
-    for word in set(tokens) - understood:
+    for word in dict.fromkeys(tokens):
+        if word in understood:
+            continue
         if len(word) < 5 or not word.isalpha():
             continue
         rows = connection.execute(
-            "SELECT DISTINCT brand FROM recall_brands WHERE brand %% %s", (word,)
+            # Closest first, so the same line always gets the same answer.
+            """
+            SELECT brand FROM recall_brands WHERE brand %% %s
+            GROUP BY brand ORDER BY similarity(brand, %s) DESC, brand
+            """,
+            (word, word),
         )
         brands |= {brand: (word,) for (brand,) in rows if is_typo(word, brand)}
 
@@ -128,7 +149,8 @@ def _fits(connection: psycopg.Connection, line: _Line) -> dict[int, float]:
     """
     text = " ".join(line.tokens)
     for brand, typed in line.brands.items():
-        # Search for the real spelling of a misspelled brand.
+        # Search for the real spelling of a misspelled brand. Only the closest one
+        # is used, because after that the typed word is gone from the text.
         if len(typed) == 1 and " " not in brand:
             text = re.sub(rf"\b{re.escape(typed[0])}\b", brand, text)
     rows = connection.execute(
@@ -246,7 +268,7 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
     if similar:
         reasons.append("Similar description")
         # Food has lot codes instead of model numbers.
-        code = "lot code" if source == "fsis" else "model number"
+        code = "model number" if source == "cpsc" else "lot code"
         reasons.append(f"Compare the {code} and dates on the label with the notice")
         return match(Answer.CHECK, score, reasons)
     return None
