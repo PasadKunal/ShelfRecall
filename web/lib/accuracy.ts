@@ -15,8 +15,8 @@ export const BY_STYLE: { label: string; name: string; score: Score }[] = [
   { label: "No brand", name: "No brand", score: { hits: 8, total: 21 } },
 ];
 
-export const LIKELY_RIGHT: Score = { hits: 14, total: 17 };
-export const SIMILAR_FLAGGED: Score = { hits: 20, total: 100 };
+export const LIKELY_RIGHT: Score = { hits: 13, total: 14 };
+export const SIMILAR_FLAGGED: Score = { hits: 19, total: 100 };
 // 50 unrelated items and 94 everyday items.
 export const UNRELATED_FLAGGED: Score = { hits: 0, total: 144 };
 

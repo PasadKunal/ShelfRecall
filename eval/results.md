@@ -6,14 +6,14 @@ The lines were written by the project, not by real users. See
 
 ## Current scores, December 27, 2026
 
-Commit `f794ef9`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
+Commit `8940ceb`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
 together.
 
 | Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) | Car seats (NHTSA) |
 | --- | --- | --- | --- | --- |
 | Catch rate | 79 of 100 (70% to 86%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) | 27 of 30 (74% to 97%) |
-| Precision of "Likely match" | 14 of 17 (59% to 94%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
-| False flags, similar products | 20 of 100 (13% to 29%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
+| Precision of "Likely match" | 13 of 14 (69% to 99%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
+| False flags, similar products | 19 of 100 (13% to 28%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
 | False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set | not in this set |
 | False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) | 0 of 15 (0% to 20%) |
 
@@ -36,9 +36,9 @@ Household goods in the final half by how the line was typed:
 The catch rate goal of 95% is still not met for any of them.
 
 **How independent these are.** The FDA and car seat final halves were first scored after
-the rules were fixed. FDA was scored again when car seats were added, and nothing
-changed. The other two had been scored several times, so read them as a check that
-nothing broke.
+the rules were fixed. After that, one more bug was found on the live site and fixed (see
+below), and all four were scored again. The household and USDA halves had been scored
+several times before, so read them as a check that nothing broke.
 
 Car seats look best, but they are also the easiest: there are few notices, and they name
 the model plainly. A few brands make most car seats, so the same brands appear in both
@@ -51,7 +51,18 @@ hand.
 The car seat tuning half first gave 4 wrong "Likely match" answers out of 14. "Safety 1st"
 was read as model number SAFETY1ST, so any Safety 1st product was a "Likely match" for any
 Safety 1st notice. "3-in-1" had the same problem. Names, sizes and words like "1st" no
-longer count as model numbers. The final halves for the other three sources stayed the same.
+longer count as model numbers.
+
+A check of the live site then found "britax b-safe gen 2" as a "Likely match" for bicycle
+pedals, because a notice lists "Gen" as a brand. A brand followed by a small number no
+longer counts as its model.
+
+Together these changed the final half for household goods: wrong "Likely match" answers
+went from 3 to 1, right ones from 14 to 13, and similar products flagged from 20 to 19.
+The catch rate stayed at 79 of 100, and the totals for the other three did not change.
+
+An earlier version of this page said the household scores had not changed. That was
+wrong: the comparison had read the same file twice.
 
 ### A bug these scores uncovered
 
