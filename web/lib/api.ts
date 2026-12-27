@@ -1,5 +1,7 @@
 import "server-only";
 
+import { inGroups, ITEMS_PER_REQUEST } from "@/lib/list";
+
 export type Answer = "Likely match" | "Check this" | "No match found";
 
 export type Match = {
@@ -40,7 +42,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json();
 }
 
-export function checkItems(items: string[], visitor: string): Promise<CheckResponse> {
+/** All or nothing: if one group fails, no answers are shown for the others. */
+export async function checkItems(items: string[], visitor: string): Promise<CheckResponse> {
+  const responses = [];
+  for (const group of inGroups(items, ITEMS_PER_REQUEST)) {
+    responses.push(await checkGroup(group, visitor));
+  }
+  return { ...responses[0], results: responses.flatMap(({ results }) => results) };
+}
+
+function checkGroup(items: string[], visitor: string): Promise<CheckResponse> {
   return request("/check", {
     method: "POST",
     headers: {
