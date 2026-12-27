@@ -57,3 +57,10 @@ def test_makers_named_by_the_source_are_brands():
     makers = ["Zorbex Meats, Inc."]
     assert "zorbex meats" in find_brands("Ohio Firm Recalls Cribs", [], COMMON, makers)
     assert "ohio firm" not in find_brands("Ohio Firm Recalls Cribs", [], COMMON, makers)
+
+
+def test_food_words_on_usda_labels_are_not_brands():
+    names = ["ZORBEX ITALIAN VIENNA SAUSAGE"]
+    title = "Zorbex Recalls Sausage That May Be Contaminated With Listeria"
+    assert find_brands(title, names, {"sausage"}, food=True) == {"zorbex"}
+    assert "vienna" in find_brands(title, names, {"sausage"})
