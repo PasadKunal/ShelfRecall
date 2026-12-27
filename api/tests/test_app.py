@@ -1,11 +1,21 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from shelfrecall_api.app import MAX_ITEM_LENGTH, MAX_ITEMS, app, get_connection
+from shelfrecall_api import app as app_module
+from shelfrecall_api.app import (
+    CHECKS_PER_MINUTE,
+    MAX_ITEM_LENGTH,
+    MAX_ITEMS,
+    app,
+    get_connection,
+)
+from shelfrecall_api.limits import RateLimiter
 
 
 @pytest.fixture
-def client(connection):
+def client(connection, monkeypatch):
+    monkeypatch.delenv("SITE_KEY", raising=False)
+    monkeypatch.setattr(app_module, "limiter", RateLimiter(CHECKS_PER_MINUTE, 60))
     app.dependency_overrides[get_connection] = lambda: connection
     # Not used as a context manager, so the real connection pool never opens.
     yield TestClient(app)
@@ -48,3 +58,30 @@ def test_empty_database_is_an_error_not_a_clean_result(client, connection):
 
 def test_sources(client):
     assert client.get("/sources").json()[0]["recalls"] == 2
+
+
+def check(client, **headers):
+    return client.post("/check", json={"items": ["crib"]}, headers=headers).status_code
+
+
+def test_too_many_lists_are_refused(client):
+    assert [check(client) for _ in range(CHECKS_PER_MINUTE)] == [200] * CHECKS_PER_MINUTE
+    assert check(client) == 429
+
+
+def test_with_a_site_key_only_the_website_gets_in(client, monkeypatch):
+    monkeypatch.setenv("SITE_KEY", "secret")
+    assert check(client) == 401
+    assert check(client, **{"X-Site-Key": "wrong"}) == 401
+    for _ in range(CHECKS_PER_MINUTE):
+        assert check(client, **{"X-Site-Key": "secret", "X-Visitor": "1.1.1.1"}) == 200
+    assert check(client, **{"X-Site-Key": "secret", "X-Visitor": "1.1.1.1"}) == 429
+    assert check(client, **{"X-Site-Key": "secret", "X-Visitor": "2.2.2.2"}) == 200
+
+
+def test_health_needs_no_database(client):
+    def no_database():
+        raise AssertionError("health should not open a connection")
+
+    app.dependency_overrides[get_connection] = no_database
+    assert client.get("/health").json() == {"status": "ok"}

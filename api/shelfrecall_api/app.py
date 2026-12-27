@@ -4,23 +4,26 @@ Lists are checked in memory. They are never saved or written to the log.
 """
 
 import os
+import secrets
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool, PoolTimeout
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from .check import LOCAL_DATABASE
+from .limits import RateLimiter
 from .matcher import Answer, check_item
 
 MAX_ITEMS = 200
 MAX_ITEM_LENGTH = 300
+CHECKS_PER_MINUTE = 10
 
 NOTICE = (
     "No match found does not mean a product is safe. It means we found nothing in "
@@ -72,8 +75,16 @@ class CheckResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    url = os.environ.get("DATABASE_URL", LOCAL_DATABASE)
-    with ConnectionPool(url, min_size=1, max_size=5, timeout=5, open=False) as pool:
+    pool = ConnectionPool(
+        os.environ.get("DATABASE_URL") or LOCAL_DATABASE,
+        min_size=0,
+        max_size=5,
+        timeout=10,
+        open=False,
+        # A hosted database closes connections when it goes to sleep.
+        check=ConnectionPool.check_connection,
+    )
+    with pool:
         app.state.pool = pool
         yield
 
@@ -98,6 +109,30 @@ def get_connection(request: Request) -> Iterator[psycopg.Connection]:
         yield connection
 
 
+limiter = RateLimiter(CHECKS_PER_MINUTE, seconds=60)
+
+
+def limit_visitor(
+    request: Request,
+    x_site_key: Annotated[str, Header()] = "",
+    x_visitor: Annotated[str, Header()] = "",
+) -> None:
+    """Only let our website in, and slow down anyone sending too many lists.
+
+    Every request comes from the website's server, so it passes on the visitor's
+    address. That is only believed alongside the key. Without SITE_KEY, as in
+    local development, anyone can connect.
+    """
+    site_key = os.environ.get("SITE_KEY")
+    visitor = request.client.host if request.client else "unknown"
+    if site_key:
+        if not secrets.compare_digest(x_site_key.encode(), site_key.encode()):
+            raise HTTPException(401, "This API is only open to the ShelfRecall website.")
+        visitor = x_visitor or visitor
+    if not limiter.allow(visitor):
+        raise HTTPException(429, "Too many lists. Wait a minute and try again.")
+
+
 Connection = Annotated[psycopg.Connection, Depends(get_connection)]
 
 
@@ -120,13 +155,19 @@ def get_sources(connection: Connection) -> list[Source]:
 Sources = Annotated[list[Source], Depends(get_sources)]
 
 
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Says the server is up. It leaves the database alone, so that can sleep."""
+    return {"status": "ok"}
+
+
 @app.get("/sources")
 def list_sources(sources: Sources) -> list[Source]:
     """Which agencies are covered, and when each was last updated."""
     return sources
 
 
-@app.post("/check")
+@app.post("/check", dependencies=[Depends(limit_visitor)])
 def check_list(
     body: CheckRequest, connection: Connection, sources: Sources
 ) -> CheckResponse:

@@ -16,7 +16,7 @@ LOCAL_DATABASE = "postgresql://shelfrecall:shelfrecall@127.0.0.1:5432/shelfrecal
 
 def main() -> None:
     items = sys.argv[1:] or [line.strip() for line in sys.stdin if line.strip()]
-    with psycopg.connect(os.environ.get("DATABASE_URL", LOCAL_DATABASE)) as connection:
+    with psycopg.connect(os.environ.get("DATABASE_URL") or LOCAL_DATABASE) as connection:
         for item in items:
             result = check_item(connection, item)
             print(f"\n{item}\n  {result.answer}")

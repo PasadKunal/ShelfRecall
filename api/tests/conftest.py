@@ -32,10 +32,13 @@ def add_recall(connection, number, title, product, brands, models=(), upcs=(), t
 
 @pytest.fixture
 def connection():
-    url = os.environ.get("DATABASE_URL", LOCAL_DATABASE)
+    url = os.environ.get("DATABASE_URL")
     try:
-        connection = psycopg.connect(url, connect_timeout=2)
+        connection = psycopg.connect(url or LOCAL_DATABASE, connect_timeout=2)
     except psycopg.OperationalError:
+        # Skipping is for local work. When a database was asked for, it must be there.
+        if url:
+            raise
         pytest.skip("local database is not running")
     # Start empty, so real recalls can't affect the tests.
     connection.execute("DELETE FROM recalls")
