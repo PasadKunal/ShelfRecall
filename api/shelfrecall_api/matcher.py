@@ -268,7 +268,7 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
     if similar:
         reasons.append("Similar description")
         # Food has lot codes instead of model numbers.
-        code = "model number" if source == "cpsc" else "lot code"
+        code = "lot code" if source in ("fsis", "fda") else "model number"
         reasons.append(f"Compare the {code} and dates on the label with the notice")
         return match(Answer.CHECK, score, reasons)
     return None
@@ -286,6 +286,8 @@ def _missing_detail(line: _Line) -> str:
         and stem(word) not in _DESCRIBING
         for word in line.tokens
     ):
+        if not line.brands:
+            return "Add the brand, and say what kind of product it is."
         return "Add what kind of product it is, such as crib or soup."
     return ""
 

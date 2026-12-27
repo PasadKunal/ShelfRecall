@@ -48,6 +48,7 @@ def test_without_a_brand_a_line_that_fits_many_notices_is_too_vague(connection, 
 
 def test_vague_items_get_a_hint(connection):
     assert "kind of product" in check_item(connection, "zorbex").note
+    assert "Add the brand" in check_item(connection, "toothpaste").note
     assert check_item(connection, "zorbex heater").note == ""
 
 
