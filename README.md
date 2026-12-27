@@ -1,6 +1,7 @@
 # ShelfRecall
 
-Paste a list of items and find out whether any of them has been recalled.
+Paste a list of items, or choose a spreadsheet, and find out whether any of them has
+been recalled. The file is read in your browser and never uploaded.
 
 ShelfRecall is meant for places that handle donated or used goods, such as food
 pantries, thrift stores and daycares. They have no purchase records, so a
