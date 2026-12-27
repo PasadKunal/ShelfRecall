@@ -83,3 +83,8 @@ Results are in [docs/feed-test.md](docs/feed-test.md).
 
 Run `pytest` in `fetchers` and `api`, and `npm test` in `web`. GitHub runs all of
 them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).
+
+## License
+
+The code is available under the [MIT License](LICENSE). Recall notices come from
+the U.S. Consumer Product Safety Commission.
