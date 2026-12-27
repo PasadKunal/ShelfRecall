@@ -56,7 +56,7 @@ class Rate:
         z, n, p = 1.96, self.total, self.hits / self.total
         middle = p + z * z / (2 * n)
         spread = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-        return (middle - spread) / (1 + z * z / n), (middle + spread) / (1 + z * z / n)
+        return max(0.0, (middle - spread) / (1 + z * z / n)), (middle + spread) / (1 + z * z / n)
 
 
 def is_caught(line: Line, result: Result) -> bool:
