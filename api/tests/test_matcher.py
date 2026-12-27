@@ -1,64 +1,6 @@
-"""Uses made-up recalls inside a transaction that is always rolled back."""
-
-import os
-
-import psycopg
 import pytest
 
-from shelfrecall_api.check import LOCAL_DATABASE
 from shelfrecall_api.matcher import Answer, check_item
-
-COMMON = "crib cribs wooden high chair chairs heater box of pencils bright home".split()
-
-
-def add_recall(connection, number, title, product, brands, models=(), upcs=(), text=""):
-    recall_id = connection.execute(
-        """
-        INSERT INTO recalls (source, recall_number, title, description, recall_date,
-                             url, models, upcs)
-        VALUES ('cpsc', %s, %s, %s, '2026-01-01', 'https://example.com', %s, %s)
-        RETURNING id
-        """,
-        (number, title, text, list(models), list(upcs)),
-    ).fetchone()[0]
-    connection.execute(
-        "INSERT INTO recalled_products (recall_id, name) VALUES (%s, %s)",
-        (recall_id, product),
-    )
-    for brand in brands:
-        connection.execute(
-            "INSERT INTO recall_brands VALUES (%s, %s)", (recall_id, brand)
-        )
-
-
-@pytest.fixture
-def connection():
-    url = os.environ.get("DATABASE_URL", LOCAL_DATABASE)
-    try:
-        connection = psycopg.connect(url, connect_timeout=2)
-    except psycopg.OperationalError:
-        pytest.skip("local database is not running")
-    # Start empty, so real recalls can't affect the tests.
-    connection.execute("DELETE FROM recalls")
-    connection.execute("DELETE FROM common_words")
-    for word in COMMON:
-        connection.execute("INSERT INTO common_words VALUES (%s)", (word,))
-    add_recall(
-        connection,
-        "T-1",
-        "Zorbex Recalls Cribs",
-        "Zorbex Wooden Cribs",
-        ["zorbex"],
-        models=["ZX-1005"],
-        upcs=["012345678905"],
-        text="Also sold as QT77B.",
-    )
-    add_recall(
-        connection, "T-2", "Bright Home Recalls Chairs", "High Chairs", ["bright home"], ["255"]
-    )
-    yield connection
-    connection.rollback()
-    connection.close()
 
 
 @pytest.mark.parametrize(
