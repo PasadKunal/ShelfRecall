@@ -256,6 +256,16 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
             if _is_distinctive(code) and not code.isdigit()
         }
 
+    # "Gen 2" is a brand called Gen and a small number, not a brand and its model.
+    same_model = {
+        code
+        for code in same_model
+        if not any(
+            re.fullmatch(re.escape(brand.replace(" ", "").upper()) + r"\d{1,2}", code)
+            for brand in brands
+        )
+    }
+
     reasons = [f"Same brand: {max(brands, key=len)}"] if brands else []
     score = 40 * bool(brands) + 30 * fit
     if same_model and (

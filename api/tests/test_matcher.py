@@ -107,3 +107,9 @@ def test_words_every_car_seat_shares_do_not_point_to_one(connection):
     assert check_item(connection, "convertible car seat").answer == Answer.NONE
     assert check_item(connection, "trundle car seat").answer == Answer.CHECK
     assert check_item(connection, "car seat 22-999").answer == Answer.LIKELY
+
+
+def test_a_brand_and_a_small_number_are_not_a_brand_and_a_model(connection):
+    add_recall(connection, "T-11", "Gex Recalls Pedals", "Bike Pedals", ["gex"], text="Sold as Gex 2")
+    index_words(connection)
+    assert check_item(connection, "gex 2 pedals").answer == Answer.CHECK
