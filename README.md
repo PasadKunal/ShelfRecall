@@ -6,8 +6,11 @@ ShelfRecall is meant for places that handle donated or used goods, such as food
 pantries, thrift stores and daycares. They have no purchase records, so a
 manufacturer can't contact them about a recall.
 
-**Status:** early. The website runs locally and checks lists against CPSC recalls.
-It is not hosted yet, and accuracy has not been measured. Food, medicine,
+**Try it:** https://shelfrecall.vercel.app. The first check can take about a minute
+if nobody has used it recently.
+
+**Status:** early. It checks lists against CPSC recalls, which are updated daily.
+Accuracy has not been measured yet. Food, medicine,
 vehicle and most car seat recalls are not covered.
 
 ## Ground rules
