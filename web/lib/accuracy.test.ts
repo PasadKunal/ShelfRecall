@@ -40,7 +40,7 @@ test("the accuracy page shows the recorded scores", () => {
   for (const { name, score } of BY_STYLE) assert.equal(row(name)[2], text(score));
 });
 
-test("the accuracy page shows the recorded scores for FDA and USDA", () => {
+test("the accuracy page shows the recorded scores for the other agencies", () => {
   for (const { column, caught, range, similar, everyday } of OTHER_SETS) {
     assert.equal(row("Catch rate")[column], withRange(caught, range));
     assert.ok(row("False flags, similar products")[column].startsWith(`${text(similar)} `));

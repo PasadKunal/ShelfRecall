@@ -38,6 +38,14 @@ export const OTHER_SETS = [
     similar: { hits: 11, total: 40 },
     everyday: { hits: 4, total: 40 },
   },
+  {
+    label: "Child car seats (NHTSA)",
+    column: 5,
+    caught: { hits: 27, total: 30 },
+    range: [74, 97],
+    similar: { hits: 3, total: 30 },
+    everyday: { hits: 0, total: 15 },
+  },
 ];
 
 export const percent = ({ hits, total }: Score) => Math.round((100 * hits) / total);

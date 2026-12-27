@@ -89,12 +89,20 @@ Added on December 27, 2026, with the FDA notices. `fda.csv` was made the same wa
 before scoring. One similar product turned out to be recalled and was replaced. Score
 them with `python eval/score.py tuning --set fda`.
 
+## Car seats
+
+Added on December 27, 2026, with the NHTSA notices. `nhtsa.csv` has 150 lines: 30
+recalled seats, 30 similar ones and 15 ordinary items without a brand in each half. The
+recalls were picked at random from those since 2005 and committed before scoring. There
+are too few brands to keep each one in a single half. Two similar seats turned out to be
+recalled and were replaced. Score them with `python eval/score.py tuning --set nhtsa`.
+
 ## Files
 
 - `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
 - `lines.csv` holds the 500 lines. `recall_number` is the right notice, and is
   empty when the product wasn't recalled.
-- `everyday.csv`, `usda.csv` and `fda.csv` hold the items described above.
+- `everyday.csv`, `usda.csv`, `fda.csv` and `nhtsa.csv` hold the items described above.
 - `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
   list misses for the final half.
 

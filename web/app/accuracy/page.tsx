@@ -101,7 +101,7 @@ export default function AccuracyPage() {
         ))}
       </ul>
 
-      <h2>Food, medicine and cosmetics</h2>
+      <h2>Food, medicine, cosmetics and car seats</h2>
       <p>We tested these separately, with fewer items.</p>
       {OTHER_SETS.map(({ label, caught, range, similar, everyday }) => (
         <div key={label}>
@@ -129,7 +129,7 @@ export default function AccuracyPage() {
         </li>
         <li>
           FDA only announces some of its recalls to the public, and we only have those. Vehicles and
-          most car seats aren’t covered at all.
+          tires aren’t covered at all.
         </li>
       </ul>
       <p>

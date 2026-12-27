@@ -6,22 +6,23 @@ The lines were written by the project, not by real users. See
 
 ## Current scores, December 27, 2026
 
-Commit `6e23870`: 10,144 CPSC, 1,049 FDA and 333 USDA notices, all searched together.
+Commit `f794ef9`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
+together.
 
-| Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) |
-| --- | --- | --- | --- |
-| Catch rate | 79 of 100 (70% to 86%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) |
-| Precision of "Likely match" | 14 of 17 (59% to 94%) | 2 of 2 | 1 of 1 |
-| False flags, similar products | 20 of 100 (13% to 29%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) |
-| False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set |
-| False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) |
+| Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) | Car seats (NHTSA) |
+| --- | --- | --- | --- | --- |
+| Catch rate | 79 of 100 (70% to 86%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) | 27 of 30 (74% to 97%) |
+| Precision of "Likely match" | 14 of 17 (59% to 94%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
+| False flags, similar products | 20 of 100 (13% to 29%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
+| False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set | not in this set |
+| False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) | 0 of 15 (0% to 20%) |
 
-| Tuning half | Household goods | FDA | USDA |
-| --- | --- | --- | --- |
-| Catch rate | 72 of 100 | 31 of 40 | 38 of 40 |
-| False flags, similar products | 16 of 100 | 2 of 40 | 4 of 40 |
-| False flags, unrelated items | 2 of 50 | not in this set | not in this set |
-| False flags, everyday items | 2 of 94 | 0 of 40 | 2 of 40 |
+| Tuning half | Household goods | FDA | USDA | Car seats |
+| --- | --- | --- | --- | --- |
+| Catch rate | 72 of 100 | 31 of 40 | 38 of 40 | 26 of 30 |
+| False flags, similar products | 17 of 100 | 2 of 40 | 4 of 40 | 5 of 30 |
+| False flags, unrelated items | 2 of 50 | not in this set | not in this set | not in this set |
+| False flags, everyday items | 2 of 94 | 0 of 40 | 2 of 40 | 0 of 15 |
 
 Household goods in the final half by how the line was typed:
 
@@ -34,10 +35,23 @@ Household goods in the final half by how the line was typed:
 
 The catch rate goal of 95% is still not met for any of them.
 
-**How independent these are.** The FDA final half was scored once, after the rules were
-fixed. The other two final halves had been scored before, so read their changes as a
-check that nothing broke. Every line was written by the project, with the notices at
+**How independent these are.** The FDA and car seat final halves were first scored after
+the rules were fixed. FDA was scored again when car seats were added, and nothing
+changed. The other two had been scored several times, so read them as a check that
+nothing broke.
+
+Car seats look best, but they are also the easiest: there are few notices, and they name
+the model plainly. A few brands make most car seats, so the same brands appear in both
+halves. By style, the final half caught 21 of 21 with a brand, 1 of 2 with a typo and
+5 of 7 without a brand. Every line was written by the project, with the notices at
 hand.
+
+### Names that looked like model numbers
+
+The car seat tuning half first gave 4 wrong "Likely match" answers out of 14. "Safety 1st"
+was read as model number SAFETY1ST, so any Safety 1st product was a "Likely match" for any
+Safety 1st notice. "3-in-1" had the same problem. Names, sizes and words like "1st" no
+longer count as model numbers. The final halves for the other three sources stayed the same.
 
 ### A bug these scores uncovered
 

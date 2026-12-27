@@ -11,11 +11,13 @@ if nobody has used it recently.
 
 **Status:** early. It checks lists against CPSC recalls for household goods, FDA's
 public notices for food, medicine and cosmetics, and USDA notices for meat, poultry
-and eggs. FDA and USDA go back five years. All are updated daily. Vehicles and most
-car seats are not covered, and FDA's public notices don't include every FDA recall.
+and eggs, and NHTSA recalls for child car seats. FDA and USDA go back five years. All are
+updated daily. Vehicles and tires are not covered, and FDA's public notices don't include
+every FDA recall.
 
 **Accuracy:** in our tests it found 79 of 100 recalled household products, 33 of 40
-FDA products and 35 of 40 USDA products, so it still misses about one in five. It
+FDA products, 35 of 40 USDA products and 27 of 30 car seats, so it still misses about
+one in five. It
 also flags some similar products that were not recalled. We wrote the test lines
 ourselves, so real lists may do worse. See the [accuracy
 page](https://shelfrecall.vercel.app/accuracy) or the [full
@@ -51,7 +53,7 @@ python -m shelfrecall_fetchers.load
 ```
 
 This downloads every CPSC recall since 1973, about 28 MB, all USDA
-notices, about 13 MB, and FDA's public notices. FDA takes about six minutes, because
+notices, about 13 MB, NHTSA's car seat recalls and FDA's public notices. FDA takes about six minutes, because
 its site asks for 30 seconds between requests. Add `--source cpsc` to load only one. Running it again
 updates what is already there. `migrate` applies any new files in
 [db/migrations](db/migrations), so run both again after adding one.
@@ -100,5 +102,6 @@ them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).
 ## License
 
 The code is available under the [MIT License](LICENSE). Recall notices come from
-the U.S. Consumer Product Safety Commission, the U.S. Food and Drug Administration and
-the U.S. Department of Agriculture.
+the U.S. Consumer Product Safety Commission, the U.S. Food and Drug Administration,
+the U.S. Department of Agriculture and the National Highway Traffic Safety
+Administration.
