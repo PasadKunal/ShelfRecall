@@ -1,7 +1,8 @@
 """Work out which words in the notices are brand names.
 
-There is no brand field. But notices write ordinary words in lowercase ("the
-crib") and names with a capital ("Graco"), so counting both tells them apart.
+CPSC and USDA have no brand field. But notices write ordinary words in lowercase
+("the crib") and names with a capital ("Graco"), so counting both tells them
+apart. FDA names the brand itself.
 """
 
 import re
@@ -57,6 +58,17 @@ _FOOD_WORDS = set(
     tennessee texas thai thar thighs tortellini tortilla tortillas traditionally tripe turmeric
     unstuffed valley veal veggie venison verde vermont vienna vietnam virginia wafers wagyu
     walnuts wasabi west whites wings wontons yakitori zuppa don san las los del con para""".split()
+)
+
+# Found in company names, but they don't tell one company from another.
+_COMPANY_WORDS = set(
+    """pharmaceutical pharmaceuticals pharma pharmacy laboratories laboratory labs lab
+    nutrition nutritional health healthcare medical natural naturals organic holistics
+    wellness distribution distributor distributors distributing wholesale import export
+    enterprise enterprises manufacturing marketplace market markets kitchen bakery farm
+    farms dairy creamery seafood produce fresh global national united general consumer
+    private label limited gmbh inc dba sales service services solutions systems supply
+    sciences science life care best good great""".split()
 )
 
 _COMPANY_ENDINGS = re.compile(
@@ -121,6 +133,21 @@ def find_brands(
     return brands
 
 
+def find_named_brands(makers: Iterable[str], common: set[str]) -> set[str]:
+    """Brands when the source names them: each full name, and its unusual words."""
+    brands: set[str] = set()
+    for maker in makers:
+        _add_maker(brands, maker)
+        brands |= {
+            word
+            for word in normalize(maker).split()
+            if len(word) > 2
+            and not word.isdigit()
+            and word not in common | _NOT_BRANDS | _FOOD_WORDS | _COMPANY_WORDS
+        }
+    return brands
+
+
 def rebuild_words(connection: psycopg.Connection) -> None:
     """Index the words of every stored notice. The caller commits."""
     connection.execute("DELETE FROM recall_words")
@@ -130,8 +157,9 @@ def rebuild_words(connection: psycopg.Connection) -> None:
         INSERT INTO recall_words (recall_id, words)
         SELECT r.id,
                setweight(to_tsvector('english',
-                   regexp_replace(r.title, %s, '', 'i') || ' ' ||
-                   string_agg(p.name || ' ' || p.product_type, ' ')), 'A') ||
+                   -- Postgres would read "Zorbex/Kwopel" as one word, a file path.
+                   replace(regexp_replace(r.title, %s, '', 'i') || ' ' ||
+                           string_agg(p.name || ' ' || p.product_type, ' '), '/', ' ')), 'A') ||
                setweight(to_tsvector('english', left(r.description, 600)), 'D')
         FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
         GROUP BY r.id
@@ -151,12 +179,32 @@ def rebuild_brands(connection: psycopg.Connection) -> int:
     rows = connection.execute(
         """
         SELECT r.id, r.title, concat_ws(' ', r.description, r.hazard, r.remedy),
-               array_agg(p.name), r.makers, r.source = 'fsis'
+               array_agg(p.name), r.makers, r.source
         FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
         GROUP BY r.id
         """
     ).fetchall()
-    common = find_common_words(text for _, _, text, *_ in rows)
+    # FDA's table is mostly written in capitals, so it can't tell words from names.
+    common = find_common_words(row[2] for row in rows if row[-1] != "fda")
+    brands = {
+        recall_id: find_named_brands(makers, common)
+        if source == "fda"
+        else find_brands(title, names, common, makers, food=source == "fsis")
+        for recall_id, title, _, names, makers, source in rows
+    }
+    # But since FDA names the brand, the other words of its products are ordinary.
+    named = set().union(*brands.values())
+    products = Counter(
+        word
+        for _, _, _, names, _, source in rows
+        if source == "fda"
+        for word in set(normalize(" ".join(names)).split())
+    )
+    common |= {
+        word
+        for word, count in products.items()
+        if count >= 2 and word.isalpha() and word not in named
+    }
     count = 0
     with connection.cursor() as cursor:
         cursor.execute("DELETE FROM common_words")
@@ -165,8 +213,8 @@ def rebuild_brands(connection: psycopg.Connection) -> int:
             for word in common:
                 copy.write_row((word,))
         with cursor.copy("COPY recall_brands (recall_id, brand) FROM STDIN") as copy:
-            for recall_id, title, _, names, makers, food in rows:
-                for brand in find_brands(title, names, common, makers, food):
+            for recall_id, found in brands.items():
+                for brand in found:
                     copy.write_row((recall_id, brand))
                     count += 1
     return count

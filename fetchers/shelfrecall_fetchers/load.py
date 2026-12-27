@@ -3,7 +3,7 @@
 Usage: python -m shelfrecall_fetchers.load [--source cpsc] [--since 2026-01-01 | --days 90]
 
 Safe to run again: a recall that is already stored gets updated. The dates only
-limit CPSC. USDA always sends everything.
+limit CPSC and FDA. USDA always sends everything.
 """
 
 import argparse
@@ -17,16 +17,17 @@ from pathlib import Path
 import httpx
 import psycopg
 
-from . import cpsc, feeds, fsis
+from . import cpsc, fda, feeds, fsis
 from .brands import rebuild_brands, rebuild_words
 from .recall import Recall
 
 LOCAL_DATABASE = "postgresql://shelfrecall:shelfrecall@127.0.0.1:5432/shelfrecall"
 RAW_FOLDER = Path(__file__).resolve().parents[2] / "data" / "raw"
 
-# Meat, poultry and eggs from older notices have long been eaten or thrown out.
-# Five years is about as long as canned meat keeps.
-FSIS_YEARS = 5
+# Food and medicine from older notices have long been used or thrown out. Five
+# years is about as long as canned meat keeps.
+YEARS_KEPT = 5
+SHORT_LIVED = ("fsis", "fda")
 
 SAVE_RECALL = """
     INSERT INTO recalls (source, recall_number, title, description, hazard,
@@ -102,23 +103,39 @@ def fetch_cpsc(client: httpx.Client, since: date) -> list[Recall]:
     return [cpsc.parse_recall(raw) for raw in json.loads(body)]
 
 
-def oldest_fsis(today: date) -> date:
-    return today - timedelta(days=365 * FSIS_YEARS + 1)
+def oldest_kept(today: date) -> date:
+    return today - timedelta(days=365 * YEARS_KEPT + 1)
 
 
 def fetch_fsis(client: httpx.Client, since: date) -> list[Recall]:
     body = feeds.fetch_fsis(client)
     keep_raw("fsis", "", body)
     recalls = [fsis.parse_recall(raw) for raw in json.loads(body) if fsis.is_english(raw)]
-    return [recall for recall in recalls if recall.recall_date >= oldest_fsis(date.today())]
+    return [recall for recall in recalls if recall.recall_date >= oldest_kept(date.today())]
 
 
-SOURCES = {"cpsc": fetch_cpsc, "fsis": fetch_fsis}
+def fetch_fda(client: httpx.Client, since: date) -> list[Recall]:
+    since = max(since, oldest_kept(date.today()))
+    rows: list[list[str]] = []
+    for body in feeds.fetch_fda_pages(client):
+        page, total = fda.read_page(body)
+        rows += page
+        # The newest come first, so an old row means the rest are older still.
+        dates = [recall.recall_date for recall in map(fda.parse_row, page) if recall]
+        if not dates or max(dates) < since or len(rows) >= total:
+            break
+    keep_raw("fda", f"_since_{since}", json.dumps(rows).encode())
+    recalls = [recall for recall in map(fda.parse_row, rows) if recall]
+    return [recall for recall in recalls if recall.recall_date >= since]
 
 
-def remove_old_food(connection: psycopg.Connection, today: date) -> None:
+SOURCES = {"cpsc": fetch_cpsc, "fsis": fetch_fsis, "fda": fetch_fda}
+
+
+def remove_expired(connection: psycopg.Connection, today: date) -> None:
     connection.execute(
-        "DELETE FROM recalls WHERE source = 'fsis' AND recall_date < %s", (oldest_fsis(today),)
+        "DELETE FROM recalls WHERE source = ANY(%s) AND recall_date < %s",
+        (list(SHORT_LIVED), oldest_kept(today)),
     )
 
 
@@ -149,7 +166,7 @@ def main() -> None:
     with psycopg.connect(os.environ.get("DATABASE_URL") or LOCAL_DATABASE) as connection:
         for source, recalls in fetched.items():
             print(f"Saved {save_recalls(connection, recalls)} {source} recalls")
-        remove_old_food(connection, date.today())
+        remove_expired(connection, date.today())
         rebuild_brands(connection)
         rebuild_words(connection)
     if failed:

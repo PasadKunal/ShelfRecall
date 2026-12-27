@@ -1,6 +1,12 @@
 import pytest
 
-from shelfrecall_fetchers.brands import find_brands, find_common_words, normalize, rebuild_words
+from shelfrecall_fetchers.brands import (
+    find_brands,
+    find_common_words,
+    find_named_brands,
+    normalize,
+    rebuild_words,
+)
 
 COMMON = {"old", "navy", "drop", "side", "cribs", "shirts", "black", "heaters"}
 
@@ -64,3 +70,8 @@ def test_food_words_on_usda_labels_are_not_brands():
     title = "Zorbex Recalls Sausage That May Be Contaminated With Listeria"
     assert find_brands(title, names, {"sausage"}, food=True) == {"zorbex"}
     assert "vienna" in find_brands(title, names, {"sausage"})
+
+
+def test_brands_named_by_the_source_keep_only_telling_words():
+    makers = ["Old Navy", "Zorbex Distribution, Inc."]
+    assert find_named_brands(makers, COMMON) == {"old navy", "zorbex distribution", "zorbex"}
