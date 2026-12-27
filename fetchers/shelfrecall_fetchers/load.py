@@ -51,19 +51,34 @@ REMOVE_OLD_PRODUCTS = """
 
 
 def save_recalls(connection: psycopg.Connection, recalls: Iterable[Recall]) -> int:
-    """Insert or update recalls. The caller decides when to commit."""
-    count = 0
+    """Insert or update recalls. The caller decides when to commit.
+
+    Each step is sent in bulk. Waiting for a hosted database to answer for every
+    single recall takes many minutes.
+    """
+    recalls = list(recalls)
+    if not recalls:
+        return 0
     with connection.cursor() as cursor:
-        for recall in recalls:
-            recall_id = cursor.execute(SAVE_RECALL, vars(recall)).fetchone()[0]
-            names = [product.name for product in recall.products]
-            cursor.execute(REMOVE_OLD_PRODUCTS, (recall_id, names))
-            for product in recall.products:
-                cursor.execute(
-                    SAVE_PRODUCT, (recall_id, product.name, product.product_type)
-                )
-            count += 1
-    return count
+        cursor.executemany(SAVE_RECALL, [vars(r) for r in recalls], returning=True)
+        # One result per recall, in the order they were sent.
+        ids = [cursor.fetchone()[0]]
+        while cursor.nextset():
+            ids.append(cursor.fetchone()[0])
+        saved = list(zip(ids, recalls, strict=True))
+        cursor.executemany(
+            REMOVE_OLD_PRODUCTS,
+            [(id_, [product.name for product in recall.products]) for id_, recall in saved],
+        )
+        cursor.executemany(
+            SAVE_PRODUCT,
+            [
+                (id_, product.name, product.product_type)
+                for id_, recall in saved
+                for product in recall.products
+            ],
+        )
+    return len(recalls)
 
 
 def main() -> None:
