@@ -8,6 +8,11 @@ import httpx
 
 CPSC_URL = "https://www.saferproducts.gov/RestWebServices/Recall"
 FSIS_URL = "https://www.fsis.usda.gov/fsis/api/recall/v/1"
+# Every recall NHTSA has, in two files that are renewed daily.
+NHTSA_FILES = [
+    "https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_POST_2010.zip",
+    "https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_PRE_2010.zip",
+]
 NHTSA_URL = "https://api.nhtsa.gov/recalls/recallsByVehicle"
 FDA_RSS_URL = (
     "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml"
@@ -66,6 +71,10 @@ def fetch_fda_pages(client: httpx.Client) -> Iterator[bytes]:
             client, FDA_TABLE_URL, **FDA_TABLE,
             draw="1", start=start, length=str(FDA_PAGE_SIZE),
         )
+
+
+def fetch_nhtsa_files(client: httpx.Client) -> list[bytes]:
+    return [_get(client, url) for url in NHTSA_FILES]
 
 
 def fetch_nhtsa(client: httpx.Client, make: str, model: str, year: int) -> bytes:

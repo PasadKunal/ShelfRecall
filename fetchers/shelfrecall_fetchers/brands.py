@@ -2,7 +2,7 @@
 
 CPSC and USDA have no brand field. But notices write ordinary words in lowercase
 ("the crib") and names with a capital ("Graco"), so counting both tells them
-apart. FDA names the brand itself.
+apart. FDA and NHTSA name the brand themselves.
 """
 
 import re
@@ -10,6 +10,9 @@ from collections import Counter
 from collections.abc import Iterable
 
 import psycopg
+
+# These sources name the brand, so it isn't guessed.
+_BRAND_IS_NAMED = ("fda", "nhtsa")
 
 _HAZARD = r" Due to | Because | (?:That|Which) May | Produced Without | Imported |;|\("
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]*[A-Za-z]")
@@ -188,7 +191,7 @@ def rebuild_brands(connection: psycopg.Connection) -> int:
     common = find_common_words(row[2] for row in rows if row[-1] != "fda")
     brands = {
         recall_id: find_named_brands(makers, common)
-        if source == "fda"
+        if source in _BRAND_IS_NAMED
         else find_brands(title, names, common, makers, food=source == "fsis")
         for recall_id, title, _, names, makers, source in rows
     }

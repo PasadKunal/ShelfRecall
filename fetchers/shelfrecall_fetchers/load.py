@@ -3,13 +3,14 @@
 Usage: python -m shelfrecall_fetchers.load [--source cpsc] [--since 2026-01-01 | --days 90]
 
 Safe to run again: a recall that is already stored gets updated. The dates only
-limit CPSC and FDA. USDA always sends everything.
+limit CPSC and FDA. USDA and NHTSA always send everything.
 """
 
 import argparse
 import json
 import os
 import sys
+import zipfile
 from collections.abc import Iterable
 from datetime import date, timedelta
 from pathlib import Path
@@ -17,7 +18,7 @@ from pathlib import Path
 import httpx
 import psycopg
 
-from . import cpsc, fda, feeds, fsis
+from . import cpsc, fda, feeds, fsis, nhtsa
 from .brands import rebuild_brands, rebuild_words
 from .recall import Recall
 
@@ -129,7 +130,16 @@ def fetch_fda(client: httpx.Client, since: date) -> list[Recall]:
     return [recall for recall in recalls if recall.recall_date >= since]
 
 
-SOURCES = {"cpsc": fetch_cpsc, "fsis": fetch_fsis, "fda": fetch_fda}
+def fetch_nhtsa(client: httpx.Client, since: date) -> list[Recall]:
+    """All years, because old car seats still get donated."""
+    files = feeds.fetch_nhtsa_files(client)
+    rows = [row for zipped in files for row in nhtsa.read_seats(zipped)]
+    # The files are mostly about vehicles, so only the car seats are kept.
+    keep_raw("nhtsa", "_child_seats", json.dumps(rows).encode())
+    return nhtsa.parse_recalls(rows)
+
+
+SOURCES = {"cpsc": fetch_cpsc, "fsis": fetch_fsis, "fda": fetch_fda, "nhtsa": fetch_nhtsa}
 
 
 def remove_expired(connection: psycopg.Connection, today: date) -> None:
@@ -158,7 +168,7 @@ def main() -> None:
                 fetched[source] = SOURCES[source](client, since)
                 if not fetched[source]:
                     raise ValueError("no recalls in the answer")
-            except (httpx.HTTPError, ValueError, KeyError) as error:
+            except (httpx.HTTPError, zipfile.BadZipFile, ValueError, LookupError) as error:
                 failed.append(source)
                 print(f"{source} failed: {error!r}", file=sys.stderr)
 
