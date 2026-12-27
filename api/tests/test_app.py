@@ -57,7 +57,7 @@ def test_empty_database_is_an_error_not_a_clean_result(client, connection):
 
 
 def test_sources(client):
-    assert client.get("/sources").json()[0]["recalls"] == 2
+    assert client.get("/sources").json()[0]["recalls"] == 3
 
 
 def check(client, **headers):

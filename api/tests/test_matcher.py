@@ -29,15 +29,21 @@ def test_answers(connection, item, expected):
     assert check_item(connection, item).answer == expected
 
 
-def test_without_a_brand_only_a_specific_description_is_flagged(connection, monkeypatch):
-    assert check_item(connection, "wooden crib").answer == Answer.CHECK
-    # In real data dozens of notices fit "wooden crib". Pretend one is too many.
+def test_without_a_brand_three_product_words_have_to_agree(connection):
+    assert check_item(connection, "folding stroller fan").answer == Answer.CHECK
+    two_words = check_item(connection, "stroller fan")
+    assert two_words.answer == Answer.NONE
+    assert "brand" in two_words.note
+    # Material and short numbers don't count as product words.
+    assert check_item(connection, "wooden crib").answer == Answer.NONE
+    assert check_item(connection, "high chair 255").answer == Answer.NONE
+
+
+def test_without_a_brand_a_line_that_fits_many_notices_is_too_vague(connection, monkeypatch):
     monkeypatch.setattr(matcher, "MAX_WITHOUT_BRAND", 0)
-    vague = check_item(connection, "wooden crib")
+    vague = check_item(connection, "folding stroller fan")
     assert vague.answer == Answer.NONE
     assert "brand" in vague.note
-    # A short number on its own is no better.
-    assert check_item(connection, "high chair 255").answer == Answer.NONE
 
 
 def test_vague_items_get_a_hint(connection):

@@ -7,7 +7,8 @@ import pytest
 
 from shelfrecall_api.check import LOCAL_DATABASE
 
-COMMON = "crib cribs wooden high chair chairs heater box of pencils bright home".split()
+COMMON = """crib cribs wooden high chair chairs heater box of pencils bright home
+folding stroller clip fan fans""".split()
 
 
 def add_recall(connection, number, title, product, brands, models=(), upcs=(), text=""):
@@ -58,6 +59,7 @@ def connection():
     add_recall(
         connection, "T-2", "Bright Home Recalls Chairs", "High Chairs", ["bright home"], ["255"]
     )
+    add_recall(connection, "T-3", "Vextor Recalls Fans", "Folding Stroller Clip Fans", ["vextor"])
     # The same word index the fetchers build, over the made-up recalls.
     connection.execute(
         """

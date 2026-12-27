@@ -4,7 +4,7 @@ The rules, in order:
   same barcode                          -> likely match
   same model, and same brand or product -> likely match
   same brand and a similar description  -> check this
-  a very similar description            -> check this, if it fits few notices
+  three product words and a close fit   -> check this, if it fits few notices
   anything else                         -> no match found
 
 The limits below were chosen on the tuning half of the test set in eval/.
@@ -25,6 +25,8 @@ MAX_MATCHES = 5
 # How much of the typed line a notice has to cover, from 0 to 1.
 FIT_WITH_BRAND = 0.6
 FIT_WITHOUT_BRAND = 0.75
+# "Oil painting" shares two words with a lighter fluid recall. Three is evidence.
+WORDS_WITHOUT_BRAND = 3
 # If more notices than this fit a line without a brand, it is too vague.
 MAX_WITHOUT_BRAND = 40
 
@@ -211,9 +213,7 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
     notice_words = _notice_words(f"{title} {products}")
     typed_words = {stem(word) for word in line.tokens}
     brand_words = {stem(word) for brand in brands for word in line.brands[brand]}
-    same_product = bool(
-        (typed_words & notice_words) - brand_words - _DESCRIBING
-    )
+    product_words = (typed_words & notice_words) - brand_words - _DESCRIBING
 
     same_model = line.models & set(models)
     if brands and line.models and not same_model:
@@ -228,7 +228,7 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
     reasons = [f"Same brand: {max(brands, key=len)}"] if brands else []
     score = 40 * bool(brands) + 30 * fit
     if same_model and (
-        brands or (same_product and any(map(_is_distinctive, same_model)))
+        brands or (product_words and any(map(_is_distinctive, same_model)))
     ):
         reasons.append(f"Same model: {max(same_model, key=len)}")
         return match(Answer.LIKELY, score + 30, reasons)
@@ -238,7 +238,11 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
         return None
     # A rare brand name can cover most of the line by itself, so a product word
     # has to agree too.
-    if same_product and fit >= (FIT_WITH_BRAND if brands else FIT_WITHOUT_BRAND):
+    if brands:
+        similar = product_words and fit >= FIT_WITH_BRAND
+    else:
+        similar = len(product_words) >= WORDS_WITHOUT_BRAND and fit >= FIT_WITHOUT_BRAND
+    if similar:
         reasons.append("Similar description")
         reasons.append("Compare the model number and dates on the label with the notice")
         return match(Answer.CHECK, score, reasons)
