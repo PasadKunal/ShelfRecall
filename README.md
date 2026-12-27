@@ -6,7 +6,9 @@ ShelfRecall is meant for places that handle donated or used goods, such as food
 pantries, thrift stores and daycares. They have no purchase records, so a
 manufacturer can't contact them about a recall.
 
-**Status:** early. The recall feeds are being tested before the matcher is built.
+**Status:** early. Lists can be checked from the command line against CPSC recalls.
+There is no website yet, and accuracy has not been measured. Food, medicine,
+vehicle and most car seat recalls are not covered.
 
 ## Ground rules
 
@@ -29,7 +31,7 @@ This starts Postgres on port 5432 and creates the tables in
 database. To add a later one to an existing database:
 
 ```bash
-docker compose exec -T db psql -U shelfrecall < db/migrations/002_codes_on_recalls.sql
+docker compose exec -T db psql -U shelfrecall < db/migrations/003_matching.sql
 ```
 
 ## Load recalls
@@ -42,7 +44,19 @@ python -m shelfrecall_fetchers.load
 ```
 
 This downloads every CPSC recall since 1973, about 28 MB. Running it again
-updates what is already there.
+updates what is already there. Run it again after adding a migration.
+
+## Check a list
+
+```bash
+cd api
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m shelfrecall_api.check "grako stroller" "wooden crib"
+```
+
+The rules are explained in
+[docs/decisions/0002-matching-rules.md](docs/decisions/0002-matching-rules.md).
 
 ## Feed test
 
