@@ -49,7 +49,7 @@ def find_common_words(texts: Iterable[str]) -> set[str]:
     return {
         word
         for word, count in lower.items()
-        if count >= 3 and count >= 0.1 * capital[word]
+        if count >= 2 and count >= 0.1 * capital[word]
     }
 
 
