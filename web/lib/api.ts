@@ -24,20 +24,30 @@ export type CheckResponse = { results: Result[]; sources: Source[]; notice: stri
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
+// The free API server sleeps when idle and takes about a minute to wake.
+const TIMEOUT_MS = 100_000;
+
+export class TooManyRequests extends Error {}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(API_URL + path, {
     ...init,
     cache: "no-store",
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (response.status === 429) throw new TooManyRequests();
   if (!response.ok) throw new Error(`API answered ${response.status} for ${path}`);
   return response.json();
 }
 
-export function checkItems(items: string[]): Promise<CheckResponse> {
+export function checkItems(items: string[], visitor: string): Promise<CheckResponse> {
   return request("/check", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Site-Key": process.env.SITE_KEY ?? "",
+      "X-Visitor": visitor,
+    },
     body: JSON.stringify({ items }),
   });
 }

@@ -1,9 +1,13 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { getSources } from "@/lib/api";
 import { formatDate } from "@/lib/list";
 
 import { Checker } from "./checker";
+
+// Long enough for a sleeping API server to wake up.
+export const maxDuration = 120;
 
 const NOT_COVERED = [
   { what: "Vehicles, tires and most car seats", who: "NHTSA", url: "https://www.nhtsa.gov/recalls" },
@@ -46,7 +50,9 @@ export default function Page() {
         <Checker />
         <section className="coverage">
           <h2>What this checks</h2>
-          <Freshness />
+          <Suspense fallback={<p>Recalls from the U.S. Consumer Product Safety Commission (CPSC).</p>}>
+            <Freshness />
+          </Suspense>
           <h3>Not covered yet</h3>
           <ul>
             {NOT_COVERED.map(({ what, who, url }) => (

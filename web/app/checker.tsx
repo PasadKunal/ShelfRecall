@@ -15,6 +15,7 @@ pyrex measuring cup`;
 export function Checker() {
   const [state, submit, pending] = useActionState(checkList, { status: "idle" });
   const [text, setText] = useState("");
+  const [slow, setSlow] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const count = parseList(text).length;
 
@@ -22,6 +23,15 @@ export function Checker() {
   useEffect(() => {
     if (state.status === "done") heading.current?.focus();
   }, [state]);
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [pending]);
 
   return (
     <>
@@ -53,6 +63,9 @@ export function Checker() {
           </span>
         </div>
         <p className="hint">Your list isn’t saved.</p>
+        <div role="status">
+          {slow && <p>Still working. The first check of the day can take about a minute.</p>}
+        </div>
         <div role="alert">
           {state.status === "error" && !pending && <p className="problem">{state.message}</p>}
         </div>
