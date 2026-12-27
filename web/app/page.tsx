@@ -14,9 +14,9 @@ export const maxDuration = 120;
 const NOT_COVERED = [
   { what: "Vehicles, tires and most car seats", who: "NHTSA", url: "https://www.nhtsa.gov/recalls" },
   {
-    what: "Other food, medicine and cosmetics",
-    who: "FDA",
-    url: "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
+    what: "FDA recalls that weren’t announced to the public",
+    who: "FDA’s enforcement reports",
+    url: "https://www.accessdata.fda.gov/scripts/ires/index.cfm",
   },
 ];
 
@@ -44,8 +44,8 @@ export default function Page() {
     <main>
       <h1>Has anything on your shelf been recalled?</h1>
       <p className="intro">
-        Paste a list of household goods, such as toys, cribs and appliances, or of meat, poultry and
-        egg products. We’ll compare it with official U.S. recall notices.
+        Paste a list of toys, furniture, appliances, food, medicine or cosmetics. We’ll compare it
+        with official U.S. recall notices.
       </p>
       <Checker />
       <section className="coverage">

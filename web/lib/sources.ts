@@ -2,6 +2,10 @@ type Named = { source: string; last_updated: string };
 
 const AGENCIES: Record<string, { short: string; long: string }> = {
   cpsc: { short: "CPSC", long: "the U.S. Consumer Product Safety Commission (CPSC)" },
+  fda: {
+    short: "FDA",
+    long: "the U.S. Food and Drug Administration (FDA), from the last five years",
+  },
   fsis: { short: "USDA", long: "the U.S. Department of Agriculture (USDA), from the last five years" },
 };
 

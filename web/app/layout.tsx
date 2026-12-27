@@ -10,7 +10,7 @@ const publicSans = Public_Sans({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "ShelfRecall: check a list for recalled products",
   description:
-    "Paste a list of household goods, meat, poultry or eggs and compare it with official U.S. recall notices. Free, with no account.",
+    "Paste a list of household goods, food or medicine and compare it with official U.S. recall notices. Free, with no account.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

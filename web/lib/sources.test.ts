@@ -9,6 +9,8 @@ const fsis = { source: "fsis", last_updated: "2026-12-20T10:00:00Z" };
 test("only sources that are loaded are named", () => {
   assert.equal(shortNames([cpsc]), "CPSC");
   assert.equal(shortNames([cpsc, fsis]), "CPSC and USDA");
+  const fda = { ...cpsc, source: "fda" };
+  assert.equal(shortNames([cpsc, fda, fsis]), "CPSC, FDA, and USDA");
   assert.match(longName("fsis"), /last five years/);
 });
 

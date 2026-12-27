@@ -6,8 +6,8 @@ import {
   CAUGHT,
   CAUGHT_BEFORE,
   CAUGHT_RANGE,
-  FOOD,
   LIKELY_RIGHT,
+  OTHER_SETS,
   percent,
   SIMILAR_FLAGGED,
   TESTED,
@@ -41,7 +41,7 @@ const FLAGS = [
 export default function AccuracyPage() {
   return (
     <main className="accuracy">
-      <h1>It finds about three in four recalled products</h1>
+      <h1>It finds about four in five recalled products</h1>
       <p className="intro">
         We typed in {CAUGHT.total} household products that really were recalled. ShelfRecall showed the right
         notice for {CAUGHT.hits} and missed {missed}. So “No match found” never means a product is
@@ -101,15 +101,19 @@ export default function AccuracyPage() {
         ))}
       </ul>
 
-      <h2>Meat, poultry and eggs</h2>
-      <p>
-        We tested these separately, and with fewer items. It found {FOOD.caught.hits} of{" "}
-        {FOOD.caught.total} recalled products, so the true rate could be anywhere from about{" "}
-        {FOOD.range[0]}% to {FOOD.range[1]}%. It also flagged {FOOD.similarFlagged.hits} of{" "}
-        {FOOD.similarFlagged.total} similar products and {FOOD.everydayFlagged.hits} of{" "}
-        {FOOD.everydayFlagged.total} ordinary items, such as bacon, that weren’t recalled. Compare the
-        lot code and dates with the notice.
-      </p>
+      <h2>Food, medicine and cosmetics</h2>
+      <p>We tested these separately, with fewer items.</p>
+      {OTHER_SETS.map(({ label, caught, range, similar, everyday }) => (
+        <div key={label}>
+          <h3>{label}</h3>
+          <p>
+            Found {caught.hits} of {caught.total} recalled products. The true rate could be anywhere
+            from about {range[0]}% to {range[1]}%. Also flagged {similar.hits} of {similar.total}{" "}
+            similar products and {everyday.hits} of {everyday.total} ordinary items that weren’t
+            recalled.
+          </p>
+        </div>
+      ))}
 
       <h2>How far to trust these numbers</h2>
       <ul className="limits">
@@ -124,7 +128,8 @@ export default function AccuracyPage() {
           easier to miss.
         </li>
         <li>
-          Other food, medicine, vehicles and most car seats aren’t covered at all.
+          FDA only announces some of its recalls to the public, and we only have those. Vehicles and
+          most car seats aren’t covered at all.
         </li>
       </ul>
       <p>

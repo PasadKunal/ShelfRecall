@@ -5,52 +5,46 @@ import { test } from "node:test";
 import {
   BY_STYLE,
   CAUGHT,
-  CAUGHT_BEFORE,
   CAUGHT_RANGE,
-  FOOD,
   LIKELY_RIGHT,
-  percent,
+  OTHER_SETS,
   SIMILAR_FLAGGED,
   UNRELATED_FLAGGED,
 } from "./accuracy.ts";
 
 const results = readFileSync(new URL("../../eval/results.md", import.meta.url), "utf8");
+const current = results.split(/^## /m).find((part) => part.startsWith("Current scores"));
 
-function row(name: string, section = "Second matcher"): string[] {
-  const text = results.split(/^## /m).find((part) => part.startsWith(section));
-  assert.ok(text, `no section called ${section}`);
-  const line = text.split("\n").find((other) => other.startsWith(`| ${name} |`));
+// The first row with this name is in the table for the final half.
+function row(name: string): string[] {
+  const line = current?.split("\n").find((text) => text.startsWith(`| ${name} |`));
   assert.ok(line, `no row called ${name}`);
   return line.split("|").map((cell) => cell.trim());
 }
 
+const text = ({ hits, total }: { hits: number; total: number }) => `${hits} of ${total}`;
+const withRange = (score: typeof CAUGHT, range: number[]) =>
+  `${text(score)} (${range.join("% to ")}%)`;
+
 test("the accuracy page shows the recorded scores", () => {
-  // Columns: name, goal, tuning half, final half, final half before.
-  const caught = row("Catch rate");
-  assert.equal(caught[4], `${percent(CAUGHT)}% (${CAUGHT_RANGE.join(" to ")})`);
-  assert.equal(caught[5], `${CAUGHT_BEFORE}%`);
-  assert.ok(
-    row('Precision of "Likely match"')[4].includes(`${LIKELY_RIGHT.hits} of ${LIKELY_RIGHT.total}`),
+  assert.equal(row("Catch rate")[2], withRange(CAUGHT, CAUGHT_RANGE));
+  assert.ok(row('Precision of "Likely match"')[2].startsWith(`${text(LIKELY_RIGHT)} `));
+  assert.ok(row("False flags, similar products")[2].startsWith(`${text(SIMILAR_FLAGGED)} `));
+  const [unrelated, everyday] = ["unrelated", "everyday"].map((kind) =>
+    row(`False flags, ${kind} items`)[2].match(/^(\d+) of (\d+) /)!.slice(1).map(Number),
   );
-  assert.ok(row("False flags, similar products")[4].startsWith(`${percent(SIMILAR_FLAGGED)}% `));
-  for (const name of ["unrelated", "everyday"]) {
-    assert.ok(row(`False flags, ${name} items`)[4].startsWith(`${percent(UNRELATED_FLAGGED)}% `));
-  }
-  for (const { name, score } of BY_STYLE) {
-    assert.equal(row(name)[3], `${score.hits} of ${score.total}`);
-  }
+  assert.deepEqual(
+    { hits: unrelated[0] + everyday[0], total: unrelated[1] + everyday[1] },
+    UNRELATED_FLAGGED,
+  );
+  for (const { name, score } of BY_STYLE) assert.equal(row(name)[2], text(score));
 });
 
-test("the accuracy page shows the recorded food scores", () => {
-  // Columns: name, tuning half, final half.
-  const { caught, range, similarFlagged, everydayFlagged } = FOOD;
-  const cell = (name: string) => row(name, "Meat, poultry and eggs")[3];
-  assert.equal(cell("Catch rate"), `${caught.hits} of ${caught.total} (${range.join("% to ")}%)`);
-  for (const [name, score] of [
-    ["False flags, similar products", similarFlagged],
-    ["False flags, everyday items", everydayFlagged],
-  ] as const) {
-    assert.ok(cell(name).startsWith(`${score.hits} of ${score.total} `));
+test("the accuracy page shows the recorded scores for FDA and USDA", () => {
+  for (const { column, caught, range, similar, everyday } of OTHER_SETS) {
+    assert.equal(row("Catch rate")[column], withRange(caught, range));
+    assert.ok(row("False flags, similar products")[column].startsWith(`${text(similar)} `));
+    assert.ok(row("False flags, everyday items")[column].startsWith(`${text(everyday)} `));
   }
 });
 
