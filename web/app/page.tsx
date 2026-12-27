@@ -12,7 +12,7 @@ import { Checker } from "./checker";
 export const maxDuration = 120;
 
 const NOT_COVERED = [
-  { what: "Vehicles, tires and most car seats", who: "NHTSA", url: "https://www.nhtsa.gov/recalls" },
+  { what: "Vehicles and tires", who: "NHTSA", url: "https://www.nhtsa.gov/recalls" },
   {
     what: "FDA recalls that weren’t announced to the public",
     who: "FDA’s enforcement reports",
@@ -44,7 +44,7 @@ export default function Page() {
     <main>
       <h1>Has anything on your shelf been recalled?</h1>
       <p className="intro">
-        Paste a list of toys, furniture, appliances, food, medicine or cosmetics. We’ll compare it
+        Paste a list of toys, car seats, furniture, appliances, food, medicine or cosmetics. We’ll compare it
         with official U.S. recall notices.
       </p>
       <Checker />

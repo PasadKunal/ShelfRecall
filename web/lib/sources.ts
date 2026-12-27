@@ -6,6 +6,10 @@ const AGENCIES: Record<string, { short: string; long: string }> = {
     short: "FDA",
     long: "the U.S. Food and Drug Administration (FDA), from the last five years",
   },
+  nhtsa: {
+    short: "NHTSA",
+    long: "the National Highway Traffic Safety Administration (NHTSA), for car seats",
+  },
   fsis: { short: "USDA", long: "the U.S. Department of Agriculture (USDA), from the last five years" },
 };
 
