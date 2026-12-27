@@ -67,11 +67,18 @@ so the scores may be kinder than real life. To limit that:
 Lines from real thrift store or pantry lists would be a better test, and should
 replace these when we can get them.
 
+## Everyday items
+
+Added on December 27, 2026, after the first improved matcher failed on unrelated
+items. `everyday.csv` holds 188 ordinary items without a brand, split at random
+into the two halves. [results.md](results.md) explains why they were needed.
+
 ## Files
 
 - `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
 - `lines.csv` holds the 500 lines. `recall_number` is the right notice, and is
   empty when the product wasn't recalled.
+- `everyday.csv` holds the everyday items described above.
 - `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
   list misses for the final half.
 

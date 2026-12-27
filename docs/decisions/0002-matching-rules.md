@@ -2,6 +2,8 @@
 
 Date: 2026-12-27
 
+Partly replaced by [decision 3](0003-match-on-rare-words.md).
+
 ## Decision
 
 | What agrees with the notice | Answer |

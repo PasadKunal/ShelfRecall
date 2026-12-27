@@ -10,8 +10,12 @@ manufacturer can't contact them about a recall.
 if nobody has used it recently.
 
 **Status:** early. It checks lists against CPSC recalls, which are updated daily.
-Accuracy has not been measured yet. Food, medicine,
-vehicle and most car seat recalls are not covered.
+Food, medicine, vehicle and most car seat recalls are not covered.
+
+**Accuracy:** it found 76 of 100 recalled products in our test, so it still misses
+about one in four. It flagged 19 of 100 similar products that were not recalled,
+and none of 144 unrelated items. We wrote the test lines ourselves, so real lists
+may do worse. See [the full results](eval/results.md).
 
 ## Ground rules
 
@@ -59,7 +63,7 @@ To run the web API, start `uvicorn shelfrecall_api.app:app --reload` and open
 http://127.0.0.1:8000/docs. Lists sent to it are not saved or logged.
 
 The rules are explained in
-[docs/decisions/0002-matching-rules.md](docs/decisions/0002-matching-rules.md).
+[docs/decisions](docs/decisions).
 
 ## Website
 
@@ -84,7 +88,7 @@ Results are in [docs/feed-test.md](docs/feed-test.md).
 
 ## Tests
 
-Run `pytest` in `fetchers` and `api`, and `npm test` in `web`. GitHub runs all of
+Run `pytest` in `fetchers`, `api` and `eval`, and `npm test` in `web`. GitHub runs all of
 them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).
 
 ## License
