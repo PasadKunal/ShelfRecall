@@ -15,7 +15,8 @@ Food, medicine, vehicle and most car seat recalls are not covered.
 **Accuracy:** it found 76 of 100 recalled products in our test, so it still misses
 about one in four. It flagged 19 of 100 similar products that were not recalled,
 and none of 144 unrelated items. We wrote the test lines ourselves, so real lists
-may do worse. See [the full results](eval/results.md).
+may do worse. See the [accuracy page](https://shelfrecall.vercel.app/accuracy) or
+[the full results](eval/results.md).
 
 ## Ground rules
 
