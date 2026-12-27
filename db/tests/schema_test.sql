@@ -5,8 +5,8 @@ BEGIN;
 INSERT INTO recalls (source, recall_number, title, recall_date, url)
 VALUES ('cpsc', 'TEST-1', 'Test crib recall', '2026-01-01', 'https://example.com/1');
 
-INSERT INTO recalled_products (recall_id, name, models)
-SELECT id, 'Example Wooden Crib', '{CR-100,CR-200}' FROM recalls
+INSERT INTO recalled_products (recall_id, name)
+SELECT id, 'Example Wooden Crib' FROM recalls
 WHERE recall_number = 'TEST-1';
 
 DO $$
