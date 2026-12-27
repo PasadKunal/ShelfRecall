@@ -9,14 +9,16 @@ manufacturer can't contact them about a recall.
 **Try it:** https://shelfrecall.vercel.app. The first check can take about a minute
 if nobody has used it recently.
 
-**Status:** early. It checks lists against CPSC recalls, which are updated daily.
-Food, medicine, vehicle and most car seat recalls are not covered.
+**Status:** early. It checks lists against CPSC recalls for household goods, and
+USDA notices for meat, poultry and eggs from the last five years. Both are updated
+daily. Other food, medicine, vehicle and most car seat recalls are not covered.
 
-**Accuracy:** it found 76 of 100 recalled products in our test, so it still misses
-about one in four. It flagged 19 of 100 similar products that were not recalled,
-and none of 144 unrelated items. We wrote the test lines ourselves, so real lists
-may do worse. See the [accuracy page](https://shelfrecall.vercel.app/accuracy) or
-[the full results](eval/results.md).
+**Accuracy:** it found 76 of 100 recalled household products in our test, so it
+still misses about one in four. It flagged 19 of 100 similar products that were
+not recalled, and none of 144 unrelated items. For meat, poultry and eggs it found
+31 of 40. We wrote the test lines ourselves, so real lists may do worse. See the
+[accuracy page](https://shelfrecall.vercel.app/accuracy) or [the full
+results](eval/results.md).
 
 ## Ground rules
 
@@ -47,7 +49,8 @@ python -m shelfrecall_fetchers.migrate
 python -m shelfrecall_fetchers.load
 ```
 
-This downloads every CPSC recall since 1973, about 28 MB. Running it again
+This downloads every CPSC recall since 1973, about 28 MB, and all USDA notices, about
+13 MB. Add `--source fsis` to load only one of them. Running it again
 updates what is already there. `migrate` applies any new files in
 [db/migrations](db/migrations), so run both again after adding one.
 
@@ -95,4 +98,4 @@ them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).
 ## License
 
 The code is available under the [MIT License](LICENSE). Recall notices come from
-the U.S. Consumer Product Safety Commission.
+the U.S. Consumer Product Safety Commission and the U.S. Department of Agriculture.

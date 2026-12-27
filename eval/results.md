@@ -4,6 +4,29 @@ Ranges in brackets show where the true rate plausibly falls (95% interval).
 The lines were written by the project, not by real users. See
 [how they were written](README.md#how-the-lines-were-written).
 
+## Meat, poultry and eggs, December 27, 2026
+
+The second matcher after USDA was added: 333 USDA notices from the last five years,
+next to the same 10,144 CPSC recalls.
+
+| Measure | Tuning half | Final half |
+| --- | --- | --- |
+| Catch rate | 37 of 40 (80% to 97%) | 31 of 40 (62% to 88%) |
+| Precision of "Likely match" | no such answers | 1 of 1 |
+| False flags, similar products | 5 of 40 (5% to 26%) | 9 of 40 (12% to 38%) |
+| False flags, everyday items | 2 of 40 (1% to 17%) | 4 of 40 (4% to 23%) |
+
+Catch rate in the final half by how the line was typed: brand and product 18 of 20,
+brand with a typo 6 of 11, no brand 7 of 9.
+
+The final half was scored once, after the rules were fixed. It is clearly worse than
+the tuning half, so the tuning numbers were flattering. Two things still make it kinder
+than real life. The lines were written while looking at the notices, and the list of
+food words that aren't brands was made from all USDA notices, not only the tuning ones.
+
+Adding USDA changed nothing in the final half for household goods. In the tuning half
+it added one false flag: "chicken noodle soup cans" now points to a real soup recall.
+
 ## Second matcher, December 27, 2026
 
 Commit `88b41c5`, the same 10,144 recalls.
