@@ -1,0 +1,30 @@
+# ShelfRecall
+
+Paste a list of items and find out whether any of them has been recalled.
+
+ShelfRecall is meant for places that handle donated or used goods, such as food
+pantries, thrift stores and daycares. They have no purchase records, so a
+manufacturer can't contact them about a recall.
+
+**Status:** early. The recall feeds are being tested before the matcher is built.
+
+## Ground rules
+
+- We never say a product is safe. The most we say is "no match found", with the
+  date and the sources checked.
+- Every match links to the official notice.
+- A list is not stored unless the person chooses to save it.
+
+## Feed test
+
+Requires Python 3.11 or newer.
+
+```bash
+cd fetchers
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m shelfrecall_fetchers.feed_test --days 90
+```
+
+Results are in [docs/feed-test.md](docs/feed-test.md).

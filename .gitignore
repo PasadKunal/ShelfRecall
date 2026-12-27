@@ -1,0 +1,20 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# node
+node_modules/
+.next/
+
+# local data and secrets
+data/
+.env
+.env.*
+!.env.example
+
+# personal planning docs
+*.pdf
+.DS_Store
