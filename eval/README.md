@@ -73,21 +73,21 @@ Added on December 27, 2026, after the first improved matcher failed on unrelated
 items. `everyday.csv` holds 188 ordinary items without a brand, split at random
 into the two halves. [results.md](results.md) explains why they were needed.
 
-## Food
+## Meat, poultry and eggs
 
-Added on December 27, 2026, with the USDA notices. `food.csv` has 240 lines: 40
+Added on December 27, 2026, with the USDA notices. `usda.csv` has 240 lines: 40
 recalled products, 40 similar ones and 40 ordinary items without a brand in each half.
 The recalls were picked at random, one per company, and the lines were committed
 before they were scored. The similar products were searched in all USDA notices from
 the last five years, and four that were or might be recalled were replaced. Score them
-with `python eval/score.py tuning --food`.
+with `python eval/score.py tuning --set usda`.
 
 ## Files
 
 - `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
 - `lines.csv` holds the 500 lines. `recall_number` is the right notice, and is
   empty when the product wasn't recalled.
-- `everyday.csv` and `food.csv` hold the items described above.
+- `everyday.csv` and `usda.csv` hold the items described above.
 - `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
   list misses for the final half.
 
