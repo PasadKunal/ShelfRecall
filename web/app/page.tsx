@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -37,38 +38,30 @@ async function Freshness() {
 
 export default function Page() {
   return (
-    <>
-      <header>
-        <p className="name">ShelfRecall</p>
-      </header>
-      <main>
-        <h1>Has anything on your shelf been recalled?</h1>
-        <p className="intro">
-          Paste a list of toys, cribs, furniture, appliances or other household goods. We’ll compare
-          it with official U.S. recall notices.
-        </p>
-        <Checker />
-        <section className="coverage">
-          <h2>What this checks</h2>
-          <Suspense fallback={<p>Recalls from the U.S. Consumer Product Safety Commission (CPSC).</p>}>
-            <Freshness />
-          </Suspense>
-          <h3>Not covered yet</h3>
-          <ul>
-            {NOT_COVERED.map(({ what, who, url }) => (
-              <li key={who}>
-                {what}: <a href={url}>check with {who}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
-      <footer>
+    <main>
+      <h1>Has anything on your shelf been recalled?</h1>
+      <p className="intro">
+        Paste a list of toys, cribs, furniture, appliances or other household goods. We’ll compare
+        it with official U.S. recall notices.
+      </p>
+      <Checker />
+      <section className="coverage">
+        <h2>What this checks</h2>
+        <Suspense fallback={<p>Recalls from the U.S. Consumer Product Safety Commission (CPSC).</p>}>
+          <Freshness />
+        </Suspense>
         <p>
-          ShelfRecall is a free, open-source project. It isn’t run by a government agency.{" "}
-          <a href="https://github.com/PasadKunal/ShelfRecall">See the code</a>
+          It misses some recalls. <Link href="/accuracy">See how accurate it is</Link>
         </p>
-      </footer>
-    </>
+        <h3>Not covered yet</h3>
+        <ul>
+          {NOT_COVERED.map(({ what, who, url }) => (
+            <li key={who}>
+              {what}: <a href={url}>check with {who}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
   );
 }

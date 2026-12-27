@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Public_Sans } from "next/font/google";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import "./globals.css";
@@ -15,7 +16,20 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={publicSans.className}>{children}</body>
+      <body className={publicSans.className}>
+        <header>
+          <Link className="name" href="/">
+            ShelfRecall
+          </Link>
+        </header>
+        {children}
+        <footer>
+          <p>
+            ShelfRecall is a free, open-source project. It isn’t run by a government agency.{" "}
+            <a href="https://github.com/PasadKunal/ShelfRecall">See the code</a>
+          </p>
+        </footer>
+      </body>
     </html>
   );
 }
