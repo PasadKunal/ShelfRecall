@@ -1,14 +1,10 @@
 """These tests need the local database. Without it they are skipped."""
 
-import os
 from dataclasses import replace
 from datetime import date
 
-import psycopg
-import pytest
-
 from shelfrecall_fetchers.cpsc import Product, Recall
-from shelfrecall_fetchers.load import LOCAL_DATABASE, save_recalls
+from shelfrecall_fetchers.load import save_recalls
 
 CRIB = Recall(
     source="cpsc",
@@ -23,18 +19,6 @@ CRIB = Recall(
     upcs=[],
     products=[Product("Crib", "Cribs"), Product("Bassinet", "Cribs")],
 )
-
-
-@pytest.fixture
-def connection():
-    url = os.environ.get("DATABASE_URL", LOCAL_DATABASE)
-    try:
-        connection = psycopg.connect(url, connect_timeout=2)
-    except psycopg.OperationalError:
-        pytest.skip("local database is not running")
-    yield connection
-    connection.rollback()
-    connection.close()
 
 
 def stored(connection):
