@@ -1,6 +1,6 @@
 """Download CPSC recalls and save them in Postgres.
 
-Usage: python -m shelfrecall_fetchers.load [--since 2026-01-01]
+Usage: python -m shelfrecall_fetchers.load [--since 2026-01-01 | --days 90]
 
 Safe to run again: a recall that is already stored gets updated.
 """
@@ -9,7 +9,7 @@ import argparse
 import json
 import os
 from collections.abc import Iterable
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import psycopg
@@ -68,18 +68,23 @@ def save_recalls(connection: psycopg.Connection, recalls: Iterable[Recall]) -> i
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--since", type=date.fromisoformat, default=date(1970, 1, 1))
+    period = parser.add_mutually_exclusive_group()
+    period.add_argument("--since", type=date.fromisoformat, default=date(1970, 1, 1))
+    period.add_argument("--days", type=int, help="only recalls from this many days")
     args = parser.parse_args()
+    since = date.today() - timedelta(days=args.days) if args.days else args.since
 
     with feeds.make_client() as client:
-        body = feeds.fetch_cpsc(client, args.since)
+        body = feeds.fetch_cpsc(client, since)
     RAW_FOLDER.mkdir(parents=True, exist_ok=True)
-    raw_file = RAW_FOLDER / f"{date.today()}_since_{args.since}.json"
+    raw_file = RAW_FOLDER / f"{date.today()}_since_{since}.json"
     raw_file.write_bytes(body)
 
     recalls = [parse_recall(raw) for raw in json.loads(body)]
+    if not recalls:
+        raise SystemExit("CPSC returned no recalls, so nothing was changed.")
     # Leaving this block commits. An error inside it saves nothing.
-    with psycopg.connect(os.environ.get("DATABASE_URL", LOCAL_DATABASE)) as connection:
+    with psycopg.connect(os.environ.get("DATABASE_URL") or LOCAL_DATABASE) as connection:
         count = save_recalls(connection, recalls)
         rebuild_brands(connection)
     print(f"Saved {count} CPSC recalls")
