@@ -38,8 +38,9 @@ no longer a fair test and we have to say so.
 - **Recalls are picked at random by a script**, with a fixed seed. Nobody chooses
   easy ones. The eras match the real data: 17% before 2000, 30% from the 2000s,
   29% from the 2010s and 24% since 2020.
-- **All lines about one recall stay in the same half.** Recalls that share a main
-  brand stay together too, so tuning on a brand can't help the final score.
+- **All lines about one recall stay in the same half.** The final half is picked
+  first, as a plain random sample. The tuning half then skips any recall that
+  shares a brand with it, so tuning on a brand can't help the final score.
 - **The writer doesn't run the matcher** on a line before it is final.
 - **Lines without a brand stay in.** The matcher can't catch most of them, and
   leaving them out would hide that. They are also reported as their own group.
@@ -54,6 +55,20 @@ drafted by anyone, since their score is never reported as the result.
 
 A good line is what someone would type while holding the item: a few words,
 usually lowercase, sometimes misspelled, often with no model number.
+
+## Filling in the sheets
+
+`pick_recalls.py` chose the recalls and made `final_recalled.csv` and
+`tuning_recalled.csv`. In the `what_you_would_type` column:
+
+- Picture the item in your hands, with only its label to read. Type what you
+  would type into the site.
+- Vary it as people do. Leave out the model, or even the brand, when you think
+  most people would.
+- Don't copy the official product name, and don't fix honest typos.
+- Don't try the line on the site first.
+- Leave the other columns alone. The `id` links each line to its recall in
+  `picks.csv`.
 
 ## File format
 
