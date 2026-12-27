@@ -20,4 +20,12 @@ export const SIMILAR_FLAGGED: Score = { hits: 19, total: 100 };
 // 50 unrelated items and 94 everyday items.
 export const UNRELATED_FLAGGED: Score = { hits: 0, total: 144 };
 
+// Meat, poultry and egg products, checked against USDA notices.
+export const FOOD = {
+  caught: { hits: 31, total: 40 },
+  range: [62, 88],
+  similarFlagged: { hits: 9, total: 40 },
+  everydayFlagged: { hits: 4, total: 40 },
+};
+
 export const percent = ({ hits, total }: Score) => Math.round((100 * hits) / total);

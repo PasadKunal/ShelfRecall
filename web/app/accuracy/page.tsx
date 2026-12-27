@@ -6,6 +6,7 @@ import {
   CAUGHT,
   CAUGHT_BEFORE,
   CAUGHT_RANGE,
+  FOOD,
   LIKELY_RIGHT,
   percent,
   SIMILAR_FLAGGED,
@@ -42,7 +43,7 @@ export default function AccuracyPage() {
     <main className="accuracy">
       <h1>It finds about three in four recalled products</h1>
       <p className="intro">
-        We typed in {CAUGHT.total} products that really were recalled. ShelfRecall showed the right
+        We typed in {CAUGHT.total} household products that really were recalled. ShelfRecall showed the right
         notice for {CAUGHT.hits} and missed {missed}. So “No match found” never means a product is
         safe.
       </p>
@@ -100,17 +101,30 @@ export default function AccuracyPage() {
         ))}
       </ul>
 
+      <h2>Meat, poultry and eggs</h2>
+      <p>
+        We tested these separately, and with fewer items. It found {FOOD.caught.hits} of{" "}
+        {FOOD.caught.total} recalled products, so the true rate could be anywhere from about{" "}
+        {FOOD.range[0]}% to {FOOD.range[1]}%. It also flagged {FOOD.similarFlagged.hits} of{" "}
+        {FOOD.similarFlagged.total} similar products and {FOOD.everydayFlagged.hits} of{" "}
+        {FOOD.everydayFlagged.total} ordinary items, such as bacon, that weren’t recalled. Compare the
+        lot code and dates with the notice.
+      </p>
+
       <h2>How far to trust these numbers</h2>
       <ul className="limits">
         <li>We wrote the test items ourselves. Real lists are messier, so results may be worse.</li>
         <li>
-          An earlier try did badly on some of these items, and we changed the matcher because of it.
+          An earlier try did badly on some of the household items, and we changed the matcher because of it.
           That makes this test less independent than we wanted. Only 94 of the unrelated items
           were kept aside until the end.
         </li>
         <li>
-          Only recalls from the U.S. Consumer Product Safety Commission were tested. Food, medicine,
-          vehicles and most car seats aren’t covered at all.
+          Some notices only list their products in a separate file that we can’t read yet. Those are
+          easier to miss.
+        </li>
+        <li>
+          Other food, medicine, vehicles and most car seats aren’t covered at all.
         </li>
       </ul>
       <p>

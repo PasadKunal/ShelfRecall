@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 
 import type { Answer, CheckResponse, Match, Result } from "@/lib/api";
 import { formatDate } from "@/lib/list";
+import { oldestUpdate, shortNames } from "@/lib/sources";
 
 const ORDER: Answer[] = ["Likely match", "Check this", "No match found"];
 
@@ -30,7 +31,7 @@ function MatchDetails({ match }: { match: Match }) {
   );
 }
 
-function ResultRow({ result, asOf }: { result: Result; asOf: string }) {
+function ResultRow({ result, searched }: { result: Result; searched: string }) {
   const [first, ...others] = result.matches;
   return (
     <li className="result">
@@ -39,7 +40,7 @@ function ResultRow({ result, asOf }: { result: Result; asOf: string }) {
         <h3>{result.item}</h3>
         <p>
           {result.answer === "No match found"
-            ? `Nothing found in CPSC recalls as of ${asOf}. ${result.note}`
+            ? `Nothing found in ${searched}. ${result.note}`
             : ADVICE[result.answer]}
         </p>
         {first && (
@@ -74,8 +75,7 @@ export function Results({
   stale: boolean;
 }) {
   const { results, sources, notice } = response;
-  // The oldest update date is the honest one to show.
-  const asOf = formatDate(sources.map((source) => source.last_updated).sort()[0]);
+  const searched = `${shortNames(sources)} recalls as of ${formatDate(oldestUpdate(sources))}`;
   const count = (answer: Answer) => results.filter((r) => r.answer === answer).length;
   // Items to act on come first. Otherwise the typed order is kept.
   const sorted = results.toSorted((a, b) => ORDER.indexOf(a.answer) - ORDER.indexOf(b.answer));
@@ -89,7 +89,7 @@ export function Results({
       <p className="notice">{notice}</p>
       <ol>
         {sorted.map((result, index) => (
-          <ResultRow key={index} result={result} asOf={asOf} />
+          <ResultRow key={index} result={result} searched={searched} />
         ))}
       </ol>
     </section>

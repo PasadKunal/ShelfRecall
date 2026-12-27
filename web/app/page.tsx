@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { getSources } from "@/lib/api";
 import { formatDate } from "@/lib/list";
+import { longName } from "@/lib/sources";
 
 import { Checker } from "./checker";
 
@@ -12,7 +13,6 @@ export const maxDuration = 120;
 
 const NOT_COVERED = [
   { what: "Vehicles, tires and most car seats", who: "NHTSA", url: "https://www.nhtsa.gov/recalls" },
-  { what: "Meat, poultry and egg products", who: "USDA", url: "https://www.fsis.usda.gov/recalls" },
   {
     what: "Other food, medicine and cosmetics",
     who: "FDA",
@@ -23,13 +23,16 @@ const NOT_COVERED = [
 async function Freshness() {
   await connection();
   try {
-    const cpsc = (await getSources()).find((source) => source.source === "cpsc");
-    if (!cpsc) return null;
+    const sources = await getSources();
     return (
-      <p>
-        We check {cpsc.recalls.toLocaleString("en-US")} recalls from the U.S. Consumer Product
-        Safety Commission (CPSC), last updated {formatDate(cpsc.last_updated)}.
-      </p>
+      <ul>
+        {sources.map(({ source, recalls, last_updated }) => (
+          <li key={source}>
+            {recalls.toLocaleString("en-US")} notices from {longName(source)}. Last updated{" "}
+            {formatDate(last_updated)}.
+          </li>
+        ))}
+      </ul>
     );
   } catch {
     return <p>The recall data can’t be reached right now, so lists can’t be checked.</p>;
@@ -41,13 +44,13 @@ export default function Page() {
     <main>
       <h1>Has anything on your shelf been recalled?</h1>
       <p className="intro">
-        Paste a list of toys, cribs, furniture, appliances or other household goods. We’ll compare
-        it with official U.S. recall notices.
+        Paste a list of household goods, such as toys, cribs and appliances, or of meat, poultry and
+        egg products. We’ll compare it with official U.S. recall notices.
       </p>
       <Checker />
       <section className="coverage">
         <h2>What this checks</h2>
-        <Suspense fallback={<p>Recalls from the U.S. Consumer Product Safety Commission (CPSC).</p>}>
+        <Suspense fallback={<p>Official recall notices from U.S. agencies.</p>}>
           <Freshness />
         </Suspense>
         <p>

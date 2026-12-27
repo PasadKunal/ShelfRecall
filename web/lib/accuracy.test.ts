@@ -7,18 +7,19 @@ import {
   CAUGHT,
   CAUGHT_BEFORE,
   CAUGHT_RANGE,
+  FOOD,
   LIKELY_RIGHT,
   percent,
   SIMILAR_FLAGGED,
   UNRELATED_FLAGGED,
 } from "./accuracy.ts";
 
-// The newest scores are at the top of the file.
 const results = readFileSync(new URL("../../eval/results.md", import.meta.url), "utf8");
-const newest = results.split(/^## /m)[1];
 
-function row(name: string): string[] {
-  const line = newest.split("\n").find((text) => text.startsWith(`| ${name} |`));
+function row(name: string, section = "Second matcher"): string[] {
+  const text = results.split(/^## /m).find((part) => part.startsWith(section));
+  assert.ok(text, `no section called ${section}`);
+  const line = text.split("\n").find((other) => other.startsWith(`| ${name} |`));
   assert.ok(line, `no row called ${name}`);
   return line.split("|").map((cell) => cell.trim());
 }
@@ -37,6 +38,19 @@ test("the accuracy page shows the recorded scores", () => {
   }
   for (const { name, score } of BY_STYLE) {
     assert.equal(row(name)[3], `${score.hits} of ${score.total}`);
+  }
+});
+
+test("the accuracy page shows the recorded food scores", () => {
+  // Columns: name, tuning half, final half.
+  const { caught, range, similarFlagged, everydayFlagged } = FOOD;
+  const cell = (name: string) => row(name, "Meat, poultry and eggs")[3];
+  assert.equal(cell("Catch rate"), `${caught.hits} of ${caught.total} (${range.join("% to ")}%)`);
+  for (const [name, score] of [
+    ["False flags, similar products", similarFlagged],
+    ["False flags, everyday items", everydayFlagged],
+  ] as const) {
+    assert.ok(cell(name).startsWith(`${score.hits} of ${score.total} `));
   }
 });
 
