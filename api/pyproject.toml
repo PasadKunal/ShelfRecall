@@ -3,10 +3,14 @@ name = "shelfrecall-api"
 version = "0.1.0"
 description = "Matches item lists against product recalls"
 requires-python = ">=3.11"
-dependencies = ["psycopg[binary]>=3.2"]
+dependencies = [
+    "fastapi>=0.115",
+    "psycopg[binary,pool]>=3.2",
+    "uvicorn>=0.30",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["httpx>=0.27", "pytest>=8"]
 
 [build-system]
 requires = ["setuptools>=69"]

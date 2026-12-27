@@ -55,6 +55,9 @@ pip install -e ".[dev]"
 python -m shelfrecall_api.check "grako stroller" "wooden crib"
 ```
 
+To run the web API, start `uvicorn shelfrecall_api.app:app --reload` and open
+http://127.0.0.1:8000/docs. Lists sent to it are not saved or logged.
+
 The rules are explained in
 [docs/decisions/0002-matching-rules.md](docs/decisions/0002-matching-rules.md).
 
