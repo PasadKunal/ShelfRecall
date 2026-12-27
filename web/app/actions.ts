@@ -10,7 +10,7 @@ export type CheckState =
   | { status: "error"; message: string }
   | { status: "done"; response: CheckResponse };
 
-export async function checkList(_: CheckState, form: FormData): Promise<CheckState> {
+export async function checkList(form: FormData): Promise<CheckState> {
   const items = parseList(String(form.get("items") ?? ""));
   const problem = findProblem(items);
   if (problem) return { status: "error", message: problem };

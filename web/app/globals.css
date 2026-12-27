@@ -80,8 +80,71 @@ h1 {
   margin-top: 2rem;
 }
 
-.checker label {
+.checker > label,
+legend {
   font-weight: 700;
+}
+
+.upload {
+  margin-bottom: 1.5rem;
+}
+
+.upload .file {
+  display: inline-block;
+  margin-right: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--button);
+  border-radius: 4px;
+  color: var(--link);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.upload .file:focus-within {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Hidden from view, but still there for keyboards and screen readers. */
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.upload .hint {
+  display: inline-block;
+}
+
+.upload p {
+  margin-top: 0.75rem;
+}
+
+fieldset {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1.25rem;
+  padding-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+fieldset input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--button);
 }
 
 .hint,

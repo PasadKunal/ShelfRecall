@@ -44,8 +44,8 @@ export default function Page() {
     <main>
       <h1>Has anything on your shelf been recalled?</h1>
       <p className="intro">
-        Paste a list of toys, car seats, furniture, appliances, food, medicine or cosmetics. We’ll compare it
-        with official U.S. recall notices.
+        Paste a list or choose a spreadsheet of toys, car seats, furniture, appliances, food, medicine
+        or cosmetics. We’ll compare it with official U.S. recall notices.
       </p>
       <Checker />
       <section className="coverage">
