@@ -8,18 +8,20 @@ import pytest
 from shelfrecall_api.check import LOCAL_DATABASE
 
 COMMON = """crib cribs wooden high chair chairs heater box of pencils bright home
-folding stroller clip fan fans""".split()
+folding stroller clip fan fans pizza""".split()
 
 
-def add_recall(connection, number, title, product, brands, models=(), upcs=(), text=""):
+def add_recall(
+    connection, number, title, product, brands, models=(), upcs=(), text="", source="cpsc"
+):
     recall_id = connection.execute(
         """
         INSERT INTO recalls (source, recall_number, title, description, recall_date,
                              url, models, upcs)
-        VALUES ('cpsc', %s, %s, %s, '2026-01-01', 'https://example.com', %s, %s)
+        VALUES (%s, %s, %s, %s, '2026-01-01', 'https://example.com', %s, %s)
         RETURNING id
         """,
-        (number, title, text, list(models), list(upcs)),
+        (source, number, title, text, list(models), list(upcs)),
     ).fetchone()[0]
     connection.execute(
         "INSERT INTO recalled_products (recall_id, name) VALUES (%s, %s)",
@@ -60,6 +62,7 @@ def connection():
         connection, "T-2", "Bright Home Recalls Chairs", "High Chairs", ["bright home"], ["255"]
     )
     add_recall(connection, "T-3", "Vextor Recalls Fans", "Folding Stroller Clip Fans", ["vextor"])
+    add_recall(connection, "T-4", "Kwopel Recalls Pizza", "Kwopel Pizza", ["kwopel"], source="fsis")
     # The same word index the fetchers build, over the made-up recalls.
     connection.execute(
         """

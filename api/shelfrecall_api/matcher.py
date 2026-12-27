@@ -162,7 +162,7 @@ def _candidates(
     """Fetch the given recalls, and any that share a barcode or model."""
     return connection.execute(
         """
-        SELECT r.id, r.recall_number, r.title, r.url, r.recall_date, r.description,
+        SELECT r.id, r.source, r.recall_number, r.title, r.url, r.recall_date, r.description,
                r.model_keys, r.upc_keys,
                (SELECT string_agg(p.name || ' ' || p.product_type, ' ')
                 FROM recalled_products p WHERE p.recall_id = r.id),
@@ -202,7 +202,8 @@ def _is_distinctive(code: str) -> bool:
 
 
 def _score(line: _Line, row: tuple, fit: float) -> Match | None:
-    _, number, title, url, recall_date, description, models, upcs, products, brands = row
+    _, source, number, title, url, recall_date, description, *rest = row
+    models, upcs, products, brands = rest
 
     def match(answer: Answer, score: float, reasons: list[str]) -> Match:
         return Match(answer, number, title, url, recall_date, reasons, score)
@@ -244,7 +245,9 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
         similar = len(product_words) >= WORDS_WITHOUT_BRAND and fit >= FIT_WITHOUT_BRAND
     if similar:
         reasons.append("Similar description")
-        reasons.append("Compare the model number and dates on the label with the notice")
+        # Food has lot codes instead of model numbers.
+        code = "lot code" if source == "fsis" else "model number"
+        reasons.append(f"Compare the {code} and dates on the label with the notice")
         return match(Answer.CHECK, score, reasons)
     return None
 
@@ -261,7 +264,7 @@ def _missing_detail(line: _Line) -> str:
         and stem(word) not in _DESCRIBING
         for word in line.tokens
     ):
-        return "Add what kind of product it is, such as crib or heater."
+        return "Add what kind of product it is, such as crib or soup."
     return ""
 
 

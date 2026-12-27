@@ -55,3 +55,8 @@ def test_match_links_to_the_notice_and_gives_reasons(connection):
     match = check_item(connection, "zorbex crib").matches[0]
     assert match.url == "https://example.com"
     assert "Same brand: zorbex" in match.reasons
+
+
+def test_advice_fits_the_kind_of_product(connection):
+    assert "lot code" in " ".join(check_item(connection, "kwopel pizza").matches[0].reasons)
+    assert "model number" in " ".join(check_item(connection, "zorbex crib").matches[0].reasons)
