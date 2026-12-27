@@ -10,13 +10,17 @@ from collections.abc import Iterable
 
 import psycopg
 
+_HAZARD = r" Due to | Because |;|\("
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]*[A-Za-z]")
 
 # Capitalized in notices, but they don't identify a maker.
 _NOT_BRANDS = set(
     """cpsc announce announces recall recalls recalled inc llc ltd co corp corporation
     company companies group international industries enterprises usa us america american
-    north china elite pro plus series amazon""".split()
+    north china elite pro plus series amazon trading imports technologies technology
+    design designs brands store stores products world super ii iii john
+    led atv atvs utv utvs rov rovs tv dvd cd usb ac dc lp
+    christmas halloween easter""".split()
 )
 
 _COMPANY_ENDINGS = re.compile(
@@ -51,7 +55,7 @@ def find_common_words(texts: Iterable[str]) -> set[str]:
 
 def find_brands(title: str, names: list[str], common: set[str]) -> set[str]:
     # What follows is the hazard or the shop, not the maker.
-    title = re.split(r" Due to | Because |;|\(| Sold ", title, flags=re.IGNORECASE)[0]
+    title = re.split(rf"{_HAZARD}| Sold ", title, flags=re.IGNORECASE)[0]
 
     brands = {
         word
@@ -66,6 +70,31 @@ def find_brands(title: str, names: list[str], common: set[str]) -> set[str]:
                 brands.add(maker)
             break
     return brands
+
+
+def rebuild_words(connection: psycopg.Connection) -> None:
+    """Index the words of every stored notice. The caller commits."""
+    connection.execute("DELETE FROM recall_words")
+    connection.execute("DELETE FROM word_counts")
+    connection.execute(
+        """
+        INSERT INTO recall_words (recall_id, words)
+        SELECT r.id,
+               setweight(to_tsvector('english',
+                   regexp_replace(r.title, %s, '', 'i') || ' ' ||
+                   string_agg(p.name || ' ' || p.product_type, ' ')), 'A') ||
+               setweight(to_tsvector('english', left(r.description, 600)), 'D')
+        FROM recalls r JOIN recalled_products p ON p.recall_id = r.id
+        GROUP BY r.id
+        """,
+        (f"({_HAZARD}).*",),
+    )
+    connection.execute(
+        """
+        INSERT INTO word_counts (word, notices)
+        SELECT word, ndoc FROM ts_stat('SELECT words FROM recall_words')
+        """
+    )
 
 
 def rebuild_brands(connection: psycopg.Connection) -> int:

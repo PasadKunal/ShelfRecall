@@ -15,7 +15,7 @@ from pathlib import Path
 import psycopg
 
 from . import feeds
-from .brands import rebuild_brands
+from .brands import rebuild_brands, rebuild_words
 from .cpsc import Recall, parse_recall
 
 LOCAL_DATABASE = "postgresql://shelfrecall:shelfrecall@127.0.0.1:5432/shelfrecall"
@@ -102,6 +102,7 @@ def main() -> None:
     with psycopg.connect(os.environ.get("DATABASE_URL") or LOCAL_DATABASE) as connection:
         count = save_recalls(connection, recalls)
         rebuild_brands(connection)
+        rebuild_words(connection)
     print(f"Saved {count} CPSC recalls")
 
 

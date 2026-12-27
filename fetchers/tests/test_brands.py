@@ -1,6 +1,6 @@
 import pytest
 
-from shelfrecall_fetchers.brands import find_brands, find_common_words, normalize
+from shelfrecall_fetchers.brands import find_brands, find_common_words, normalize, rebuild_words
 
 COMMON = {"old", "navy", "drop", "side", "cribs", "shirts", "black", "heaters"}
 
@@ -17,7 +17,8 @@ def test_words_used_in_lowercase_are_common():
         ("Old Navy Recalls Shirts", ["Shirts"], {"old navy"}),
         ("Cribs Recalled by Zorbex Inc. Due to Fall Hazard", [], {"zorbex"}),
         ("Cribs Recalled Due to Fall Hazard", ["Zorbex Drop Side Cribs"], {"zorbex"}),
-        ("Old Navy Products Recalls Cribs", [], {"old navy", "products"}),
+        ("Old Navy Products Recalls Cribs", [], {"old navy"}),
+        ("Zorbex Recalls LED Christmas Cribs", [], {"zorbex"}),
         ("Deaths Prompt Old Navy to Recall Cribs", [], {"old navy"}),
         ("CPSC, Old Navy Announce Recall of Shirts", [], {"old navy"}),
     ],
@@ -29,3 +30,24 @@ def test_find_brands(title, names, expected):
 
 def test_normalize():
     assert normalize("Black & Decker® Kid's") == "black decker kids"
+
+
+def test_notice_words_leave_out_the_hazard(connection):
+    connection.execute("DELETE FROM recalls")
+    (recall_id,) = connection.execute(
+        """
+        INSERT INTO recalls (source, recall_number, title, recall_date, url)
+        VALUES ('cpsc', 'TEST-W', 'Zorbex Recalls Cribs Due to Fire Hazard',
+                '2026-01-01', 'https://example.com')
+        RETURNING id
+        """
+    ).fetchone()
+    connection.execute(
+        "INSERT INTO recalled_products (recall_id, name) VALUES (%s, 'Oak Cribs')",
+        (recall_id,),
+    )
+    rebuild_words(connection)
+    counts = dict(connection.execute("SELECT word, notices FROM word_counts"))
+    assert counts == {"zorbex": 1, "recal": 1, "crib": 1, "oak": 1} or counts == {
+        "zorbex": 1, "recall": 1, "crib": 1, "oak": 1
+    }
