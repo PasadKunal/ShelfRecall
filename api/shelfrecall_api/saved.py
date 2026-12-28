@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from . import accounts, watchlists
-from .deps import Connection, Item, Source, Sources, require_site_key
+from .deps import NOTICE, Connection, Item, Source, Sources, require_site_key
 from .limits import RateLimiter
 from .matcher import Answer
 
@@ -114,6 +114,7 @@ class SavedList(BaseModel):
     checked_at: datetime
     results: list[SavedResult]
     sources: list[Source]
+    notice: str = NOTICE
 
 
 class User(BaseModel):

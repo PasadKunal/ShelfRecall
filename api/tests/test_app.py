@@ -71,8 +71,8 @@ def test_too_many_lists_are_refused(client):
 
 def test_with_a_site_key_only_the_website_gets_in(client, monkeypatch):
     monkeypatch.setenv("SITE_KEY", "secret")
-    assert check(client) == 401
-    assert check(client, **{"X-Site-Key": "wrong"}) == 401
+    assert check(client) == 403
+    assert check(client, **{"X-Site-Key": "wrong"}) == 403
     for _ in range(CHECKS_PER_MINUTE):
         assert check(client, **{"X-Site-Key": "secret", "X-Visitor": "1.1.1.1"}) == 200
     assert check(client, **{"X-Site-Key": "secret", "X-Visitor": "1.1.1.1"}) == 429

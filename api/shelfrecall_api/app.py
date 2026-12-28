@@ -18,17 +18,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import saved
 from .check import LOCAL_DATABASE
-from .deps import Connection, Item, Source, Sources, check_site_key
+from .deps import NOTICE, Connection, Item, Source, Sources, check_site_key
 from .limits import RateLimiter
 from .matcher import Answer, check_item
 
 MAX_ITEMS = 200
 CHECKS_PER_MINUTE = 10
-
-NOTICE = (
-    "No match found does not mean a product is safe. It means we found nothing in "
-    "the sources listed here. Always read the official notice."
-)
 
 
 class CheckRequest(BaseModel):

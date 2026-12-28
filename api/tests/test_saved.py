@@ -131,8 +131,8 @@ def test_one_visitor_cannot_ask_for_many_links(client, monkeypatch):
 def test_accounts_are_closed_without_the_key(client, monkeypatch):
     who = sign_in(client)
     outsider = TestClient(app)
-    assert outsider.get("/account", headers=who).status_code == 401
-    assert ask_for_link(outsider, "owner@example.com").status_code == 401
+    assert outsider.get("/account", headers=who).status_code == 403
+    assert ask_for_link(outsider, "owner@example.com").status_code == 403
     monkeypatch.delenv("SITE_KEY")
     assert outsider.get("/account", headers=who).status_code == 503
     assert ask_for_link(outsider, "owner@example.com").status_code == 503

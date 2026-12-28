@@ -12,6 +12,11 @@ from pydantic import BaseModel, StringConstraints
 
 MAX_ITEM_LENGTH = 300
 
+NOTICE = (
+    "No match found does not mean a product is safe. It means we found nothing in "
+    "the sources listed here. Always read the official notice."
+)
+
 Item = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_ITEM_LENGTH),
@@ -40,7 +45,7 @@ def check_site_key(x_site_key: Annotated[str, Header()] = "") -> bool:
     if not site_key:
         return False
     if not secrets.compare_digest(x_site_key.encode(), site_key.encode()):
-        raise HTTPException(401, "This API is only open to the ShelfRecall website.")
+        raise HTTPException(403, "This API is only open to the ShelfRecall website.")
     return True
 
 
