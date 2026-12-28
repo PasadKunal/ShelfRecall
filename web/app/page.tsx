@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { accountsOn } from "@/lib/accounts";
 import { getSources } from "@/lib/api";
 import { formatDate } from "@/lib/list";
 import { longName } from "@/lib/sources";
@@ -47,7 +48,7 @@ export default function Page() {
         Paste a list or choose a spreadsheet of toys, car seats, furniture, appliances, food, medicine
         or cosmetics. We’ll compare it with official U.S. recall notices.
       </p>
-      <Checker />
+      <Checker canSave={accountsOn} />
       <section className="coverage">
         <h2>What this checks</h2>
         <Suspense fallback={<p>Official recall notices from U.S. agencies.</p>}>

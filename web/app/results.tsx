@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import type { Answer, CheckResponse, Match, Result } from "@/lib/api";
 import { formatDate } from "@/lib/list";
@@ -24,6 +24,7 @@ function MatchDetails({ match }: { match: Match }) {
       <a href={match.url} target="_blank" rel="noreferrer">
         {match.title}
       </a>
+      {match.new && <strong className="new"> New</strong>}
       <p className="meta">
         {formatDate(match.recall_date)}. {match.reasons.join(". ")}.
       </p>
@@ -67,18 +68,28 @@ function ResultRow({ result, searched }: { result: Result; searched: string }) {
 
 export function Results({
   response,
+  checkedAt,
   headingRef,
-  stale,
+  stale = false,
+  children,
 }: {
   response: CheckResponse;
-  headingRef: RefObject<HTMLHeadingElement | null>;
-  stale: boolean;
+  /** For a saved list, which may have been checked before the last update. */
+  checkedAt?: string;
+  headingRef?: RefObject<HTMLHeadingElement | null>;
+  stale?: boolean;
+  /** Shown above the answers, because a long list pushes everything else far down. */
+  children?: ReactNode;
 }) {
   const { results, sources, notice } = response;
-  const searched = `${shortNames(sources)} recalls as of ${formatDate(oldestUpdate(sources))}`;
+  const updated = oldestUpdate(sources);
+  const asOf = checkedAt && Date.parse(checkedAt) < Date.parse(updated) ? checkedAt : updated;
+  const searched = `${shortNames(sources)} recalls as of ${formatDate(asOf)}`;
   const count = (answer: Answer) => results.filter((r) => r.answer === answer).length;
-  // Items to act on come first. Otherwise the typed order is kept.
-  const sorted = results.toSorted((a, b) => ORDER.indexOf(a.answer) - ORDER.indexOf(b.answer));
+  // New matches come first, then items to act on. Otherwise the typed order is kept.
+  const rank = ({ answer, matches }: Result) =>
+    matches.some((match) => match.new) ? -1 : ORDER.indexOf(answer);
+  const sorted = results.toSorted((a, b) => rank(a) - rank(b));
 
   return (
     <section className="results" aria-labelledby="results-heading" aria-busy={stale}>
@@ -87,6 +98,7 @@ export function Results({
         {count("No match found")} not found
       </h2>
       <p className="notice">{notice}</p>
+      {children}
       <ol>
         {sorted.map((result, index) => (
           <ResultRow key={index} result={result} searched={searched} />

@@ -6,6 +6,7 @@ import { MAX_ITEMS, parseList } from "@/lib/list";
 
 import { checkList, type CheckState } from "./actions";
 import { Results } from "./results";
+import { SaveList } from "./save-list";
 import { Upload } from "./upload";
 
 const EXAMPLE = `grako stroller
@@ -13,7 +14,7 @@ dewalt saw blade DWA11080
 wooden crib
 pyrex measuring cup`;
 
-export function Checker() {
+export function Checker({ canSave }: { canSave: boolean }) {
   // Passing checkList itself would send the last answers back with every list.
   const [state, submit, pending] = useActionState(
     (_: CheckState, form: FormData) => checkList(form),
@@ -68,7 +69,9 @@ export function Checker() {
             {count.toLocaleString("en-US")} of {MAX_ITEMS.toLocaleString("en-US")} items
           </span>
         </div>
-        <p className="hint">Your list isn’t saved.</p>
+        <p className="hint">
+          {canSave ? "Your list isn’t saved unless you ask." : "Your list isn’t saved."}
+        </p>
         <div role="status">
           {slow && (
             <p>Still working. A long list, or the first check of the day, can take about a minute.</p>
@@ -79,7 +82,18 @@ export function Checker() {
         </div>
       </form>
       {state.status === "done" && (
-        <Results response={state.response} headingRef={heading} stale={pending} />
+        <>
+          <Results response={state.response} headingRef={heading} stale={pending}>
+            {canSave && !pending && (
+              <p className="notice">
+                <a href="#save-heading">Save this list</a> and we’ll check it every day.
+              </p>
+            )}
+          </Results>
+          {canSave && !pending && (
+            <SaveList items={state.response.results.map(({ item }) => item)} />
+          )}
+        </>
       )}
     </>
   );

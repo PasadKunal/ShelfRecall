@@ -54,6 +54,14 @@ a {
   outline-offset: 2px;
 }
 
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
 .name {
   display: inline-block;
   padding-block: 1.25rem;
@@ -155,7 +163,9 @@ fieldset input {
   font-size: 0.9375rem;
 }
 
-textarea {
+textarea,
+input[type="text"],
+input[type="email"] {
   display: block;
   width: 100%;
   margin-top: 0.5rem;
@@ -167,6 +177,18 @@ textarea {
   font: inherit;
   line-height: 1.6;
   resize: vertical;
+}
+
+input[type="text"],
+input[type="email"] {
+  max-width: 26rem;
+  min-height: 2.75rem;
+  padding-block: 0.4rem;
+}
+
+::placeholder {
+  color: var(--soft);
+  opacity: 1;
 }
 
 .actions {
@@ -300,6 +322,101 @@ summary {
   padding-block: 0.25rem;
   color: var(--link);
   cursor: pointer;
+}
+
+.new {
+  color: var(--likely);
+}
+
+.panel {
+  margin-top: 2.5rem;
+  padding: 1.25rem;
+  border-radius: 4px;
+  background: var(--field);
+}
+
+.panel input[type="text"] {
+  background: var(--page);
+}
+
+.panel p {
+  margin-top: 0.5rem;
+}
+
+.panel form,
+.sign-in {
+  margin-top: 1rem;
+}
+
+.panel form > label:first-child,
+.sign-in label,
+.account form > label {
+  display: block;
+  font-weight: 700;
+}
+
+.account form > label.choice,
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 36rem;
+  margin-block: 1rem;
+  font-weight: 400;
+}
+
+.choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--button);
+}
+
+.sign-in button {
+  margin-top: 1rem;
+}
+
+.sign-in + .hint {
+  margin-top: 1.5rem;
+}
+
+/* Each list sits on its own shelf. */
+.saved {
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.saved li {
+  padding-block: 1.25rem;
+  border-bottom: 3px solid var(--shelf);
+}
+
+.saved h2,
+main > h1 {
+  overflow-wrap: anywhere;
+}
+
+.saved p {
+  margin-top: 0.25rem;
+}
+
+.account {
+  margin-top: 3rem;
+}
+
+.account details form {
+  margin-block: 1rem;
+}
+
+.confirm {
+  margin-top: 0.75rem;
+}
+
+button.danger {
+  background: var(--likely);
+  color: var(--on-likely);
 }
 
 .coverage {
@@ -495,6 +612,8 @@ footer {
 @media print {
   .checker,
   .coverage,
+  .panel,
+  .account,
   footer {
     display: none;
   }
