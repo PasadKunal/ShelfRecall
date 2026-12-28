@@ -12,7 +12,7 @@ def line(type_, number="", style=""):
 
 
 def result(answer, *numbers):
-    matches = [Match(answer, n, "", "", date(2026, 1, 1), [], 0) for n in numbers]
+    matches = [Match(answer, n, "", "", date(2026, 1, 1), [], 0, 0) for n in numbers]
     return Result("crib", answer, matches)
 
 

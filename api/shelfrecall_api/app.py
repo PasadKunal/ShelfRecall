@@ -1,13 +1,12 @@
 """The web API. Run it with: uvicorn shelfrecall_api.app:app --reload
 
-Lists are checked in memory. They are never saved or written to the log.
+Checked lists stay in memory. They are only saved when a signed-in person asks for
+it, and never written to the log.
 """
 
 import os
-import secrets
-from collections.abc import Iterator
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated
 
 import psycopg
@@ -15,25 +14,21 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool, PoolTimeout
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
+from . import saved
 from .check import LOCAL_DATABASE
+from .deps import Connection, Item, Source, Sources, check_site_key
 from .limits import RateLimiter
 from .matcher import Answer, check_item
 
 MAX_ITEMS = 200
-MAX_ITEM_LENGTH = 300
 CHECKS_PER_MINUTE = 10
 
 NOTICE = (
     "No match found does not mean a product is safe. It means we found nothing in "
     "the sources listed here. Always read the official notice."
 )
-
-Item = Annotated[
-    str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_ITEM_LENGTH),
-]
 
 
 class CheckRequest(BaseModel):
@@ -58,13 +53,6 @@ class ResultOut(BaseModel):
     answer: Answer
     note: str
     matches: list[MatchOut]
-
-
-class Source(BaseModel):
-    source: str
-    recalls: int
-    newest_recall: date
-    last_updated: datetime
 
 
 class CheckResponse(BaseModel):
@@ -96,6 +84,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+app.include_router(saved.router)
 
 
 @app.exception_handler(PoolTimeout)
@@ -104,17 +93,12 @@ def database_unavailable(request: Request, error: Exception) -> JSONResponse:
     return JSONResponse({"detail": "The recall database is unavailable."}, 503)
 
 
-def get_connection(request: Request) -> Iterator[psycopg.Connection]:
-    with request.app.state.pool.connection() as connection:
-        yield connection
-
-
 limiter = RateLimiter(CHECKS_PER_MINUTE, seconds=60)
 
 
 def limit_visitor(
     request: Request,
-    x_site_key: Annotated[str, Header()] = "",
+    has_key: Annotated[bool, Depends(check_site_key)],
     x_visitor: Annotated[str, Header()] = "",
 ) -> None:
     """Only let our website in, and slow down anyone sending too many lists.
@@ -123,37 +107,11 @@ def limit_visitor(
     address. That is only believed alongside the key. Without SITE_KEY, as in
     local development, anyone can connect.
     """
-    site_key = os.environ.get("SITE_KEY")
     visitor = request.client.host if request.client else "unknown"
-    if site_key:
-        if not secrets.compare_digest(x_site_key.encode(), site_key.encode()):
-            raise HTTPException(401, "This API is only open to the ShelfRecall website.")
+    if has_key:
         visitor = x_visitor or visitor
     if not limiter.allow(visitor):
         raise HTTPException(429, "Too many lists. Wait a minute and try again.")
-
-
-Connection = Annotated[psycopg.Connection, Depends(get_connection)]
-
-
-def get_sources(connection: Connection) -> list[Source]:
-    rows = connection.execute(
-        """
-        SELECT source, count(*), max(recall_date), max(fetched_at)
-        FROM recalls WHERE EXISTS (SELECT FROM recall_words)
-        GROUP BY source ORDER BY source
-        """
-    ).fetchall()
-    # With no data, or no word index, every item would come back as "No match found".
-    if not rows:
-        raise HTTPException(503, "Recall data has not been loaded.")
-    return [
-        Source(source=name, recalls=count, newest_recall=newest, last_updated=updated)
-        for name, count, newest, updated in rows
-    ]
-
-
-Sources = Annotated[list[Source], Depends(get_sources)]
 
 
 @app.get("/health")

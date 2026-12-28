@@ -4,11 +4,10 @@ from fastapi.testclient import TestClient
 from shelfrecall_api import app as app_module
 from shelfrecall_api.app import (
     CHECKS_PER_MINUTE,
-    MAX_ITEM_LENGTH,
     MAX_ITEMS,
     app,
-    get_connection,
 )
+from shelfrecall_api.deps import MAX_ITEM_LENGTH, get_connection
 from shelfrecall_api.limits import RateLimiter
 
 

@@ -69,6 +69,7 @@ class Match:
     recall_date: date
     reasons: list[str]
     score: float
+    recall_id: int
 
 
 @dataclass(frozen=True)
@@ -232,11 +233,11 @@ def _is_distinctive(code: str) -> bool:
 
 
 def _score(line: _Line, row: tuple, fit: float) -> Match | None:
-    _, source, number, title, url, recall_date, description, *rest = row
+    recall_id, source, number, title, url, recall_date, description, *rest = row
     models, upcs, products, brands = rest
 
     def match(answer: Answer, score: float, reasons: list[str]) -> Match:
-        return Match(answer, number, title, url, recall_date, reasons, score)
+        return Match(answer, number, title, url, recall_date, reasons, score, recall_id)
 
     if set(line.barcodes) & set(upcs):
         return match(Answer.LIKELY, 100, ["The barcode is listed in the notice"])
@@ -312,7 +313,10 @@ def _missing_detail(line: _Line) -> str:
     return ""
 
 
-def check_item(connection: psycopg.Connection, item: str) -> Result:
+def check_item(
+    connection: psycopg.Connection, item: str, limit: int | None = MAX_MATCHES
+) -> Result:
+    """Best matches first. A limit of None returns all of them."""
     line = _read_line(connection, item)
     fits = _fits(connection, line)
     close = [id_ for id_, fit in fits.items() if fit >= FIT_WITH_BRAND]
@@ -334,4 +338,4 @@ def check_item(connection: psycopg.Connection, item: str) -> Result:
     )
     if not matches:
         return Result(item, Answer.NONE, note=ADD_BRAND if too_vague else _missing_detail(line))
-    return Result(item, matches[0].answer, matches[:MAX_MATCHES])
+    return Result(item, matches[0].answer, matches[:limit])
