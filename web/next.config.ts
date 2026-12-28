@@ -5,6 +5,7 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   // Stops `next dev` from adding files to the project.
   agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default config;
