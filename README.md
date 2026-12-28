@@ -29,7 +29,8 @@ results](eval/results.md).
 - We never say a product is safe. The most we say is "no match found", with the
   date and the sources checked.
 - Every match links to the official notice.
-- A list is not stored unless the person chooses to save it.
+- A list is not stored unless the person chooses to save it. They can delete it, or their
+  whole account, at any time.
 
 ## Database
 
@@ -69,7 +70,11 @@ python -m shelfrecall_api.check "grako stroller" "wooden crib"
 ```
 
 To run the web API, start `uvicorn shelfrecall_api.app:app --reload` and open
-http://127.0.0.1:8000/docs. Lists sent to it are not saved or logged.
+http://127.0.0.1:8000/docs. Lists sent to `/check` are not saved or logged.
+
+Saved lists need a shared secret, so that only the website can sign people in. Start both
+the API and the website with the same `SITE_KEY`, such as `SITE_KEY=local`. After loading
+recalls, `python -m shelfrecall_api.recheck` checks every saved list again.
 
 The rules are explained in
 [docs/decisions](docs/decisions).
@@ -84,7 +89,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Set `API_URL` if the API is not on port 8000.
+Open http://localhost:3000. Set `API_URL` if the API is not on port 8000. In development,
+sign-in links are printed in the terminal instead of emailed.
 
 ## Feed test
 

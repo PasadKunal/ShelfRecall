@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Database | Neon | none |
 | API | Render, from [render.yaml](../render.yaml) | `DATABASE_URL`, `SITE_KEY` |
-| Website | Vercel, root folder `web` | `API_URL`, `SITE_KEY` |
+| Website | Vercel, root folder `web` | `API_URL`, `SITE_KEY`, and for saved lists `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
 | Daily update | GitHub Actions | secret `DATABASE_URL`, variable `RECALL_UPDATES` |
 
 Keep the database address and site key out of the repo and out of messages.
@@ -22,6 +22,17 @@ Keep the database address and site key out of the repo and out of messages.
 5. On Vercel, import the repo with `web` as the root folder. Set `API_URL` to the
    Render address and `SITE_KEY` to the value Render made.
 6. Check a list on the live site.
+
+## Turn on saved lists
+
+They stay hidden until the website has an address to send sign-in links from.
+
+1. Make a Gmail account only for this. Everyone who signs in sees its address.
+2. Turn on 2-Step Verification, then create an app password.
+3. Deploy the API, after the "Update recalls" workflow has created the new tables.
+4. On Vercel, add `GMAIL_USER` and `GMAIL_APP_PASSWORD`, then redeploy.
+
+To hide them again, remove `GMAIL_USER` and redeploy.
 
 ## Good to know
 
