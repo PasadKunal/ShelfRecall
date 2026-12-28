@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 
-import { checkItems, TooManyRequests, type CheckResponse } from "@/lib/api";
+import { ApiError, checkItems, type CheckResponse } from "@/lib/api";
 import { findProblem, parseList } from "@/lib/list";
 
 export type CheckState =
@@ -19,7 +19,7 @@ export async function checkList(form: FormData): Promise<CheckState> {
     const visitor = (await headers()).get("x-real-ip") ?? "";
     return { status: "done", response: await checkItems(items, visitor) };
   } catch (error) {
-    if (error instanceof TooManyRequests) {
+    if (error instanceof ApiError && error.status === 429) {
       return {
         status: "error",
         message: "Nothing was checked, because you’ve sent several lists in a row. Wait a minute and try again.",

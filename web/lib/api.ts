@@ -11,6 +11,9 @@ export type Match = {
   url: string;
   recall_date: string;
   reasons: string[];
+  /** Only on saved lists: found since the owner last looked. */
+  id?: number;
+  new?: boolean;
 };
 
 export type Result = { item: string; answer: Answer; note: string; matches: Match[] };
@@ -29,17 +32,29 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 // The free API server sleeps when idle and takes about a minute to wake.
 const TIMEOUT_MS = 100_000;
 
-export class TooManyRequests extends Error {}
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    path: string,
+  ) {
+    super(`API answered ${status} for ${path}`);
+  }
+}
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** For the website's server only. The key proves the request came from us. */
+export async function request<T>(path: string, init?: RequestInit & { headers?: Record<string, string> }): Promise<T> {
   const response = await fetch(API_URL + path, {
     ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Site-Key": process.env.SITE_KEY ?? "",
+      ...init?.headers,
+    },
     cache: "no-store",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (response.status === 429) throw new TooManyRequests();
-  if (!response.ok) throw new Error(`API answered ${response.status} for ${path}`);
-  return response.json();
+  if (!response.ok) throw new ApiError(response.status, path);
+  return response.status === 204 ? (undefined as T) : response.json();
 }
 
 /** All or nothing: if one group fails, no answers are shown for the others. */
@@ -54,11 +69,7 @@ export async function checkItems(items: string[], visitor: string): Promise<Chec
 function checkGroup(items: string[], visitor: string): Promise<CheckResponse> {
   return request("/check", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Site-Key": process.env.SITE_KEY ?? "",
-      "X-Visitor": visitor,
-    },
+    headers: { "X-Visitor": visitor },
     body: JSON.stringify({ items }),
   });
 }
