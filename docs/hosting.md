@@ -41,6 +41,8 @@ in the database for up to 14 days.
 2. In the GitHub repo settings, under Secrets and variables, Actions, add the secrets
    `GMAIL_USER` and `GMAIL_APP_PASSWORD`, with the same values as on Vercel.
 3. Run the "Test alert email" workflow. The email goes to that mailbox itself.
+4. Run "Rehearse an alert" to see a whole alert. It makes up a recall in a throwaway
+   database, so the stop link in that email doesn't work.
 
 To stop all alert emails, delete those two secrets.
 

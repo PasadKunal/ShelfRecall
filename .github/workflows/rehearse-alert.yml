@@ -1,0 +1,41 @@
+name: Rehearse an alert
+
+# Makes up a recall and emails the alert to the sending mailbox. It uses its own empty
+# database, never the real one, so the stop link in this email doesn't work.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: shelfrecall
+          POSTGRES_USER: shelfrecall
+          POSTGRES_PASSWORD: shelfrecall
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U shelfrecall"
+          --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://shelfrecall:shelfrecall@127.0.0.1:5432/shelfrecall
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ./fetchers -e ./api
+      - run: python -m shelfrecall_fetchers.migrate
+      - name: Load some real recalls
+        run: python -m shelfrecall_fetchers.load --source cpsc --days 90
+      - name: Rehearse the alert
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python scripts/rehearse_alert.py "$GMAIL_USER"
