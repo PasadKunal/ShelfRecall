@@ -75,3 +75,9 @@ def test_food_words_on_usda_labels_are_not_brands():
 def test_brands_named_by_the_source_keep_only_telling_words():
     makers = ["Old Navy", "Zorbex Distribution, Inc."]
     assert find_named_brands(makers, COMMON) == {"old navy", "zorbex distribution", "zorbex"}
+
+
+def test_the_at_the_start_of_a_name_can_be_left_out():
+    names = find_brands("The Plum Place Recalls Rompers", [], {"plum", "place", "rompers"})
+    assert {"the plum place", "plum place"} <= names
+    assert "gap" not in find_brands("The Gap Recalls Rompers", [], {"gap", "rompers"})

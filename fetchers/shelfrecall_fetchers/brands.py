@@ -108,6 +108,10 @@ def _add_maker(brands: set[str], maker: str) -> None:
     name = _COMPANY_ENDINGS.sub("", normalize(maker))
     if name and len(name.split()) <= 4 and name not in _NOT_BRANDS:
         brands.add(name)
+        # People type "childrens place" for The Children's Place. One word is left
+        # alone, since "The Limited" would make every "limited" a brand.
+        if name.startswith("the ") and len(name.split()) > 2:
+            brands.add(name.removeprefix("the "))
 
 
 def find_brands(
