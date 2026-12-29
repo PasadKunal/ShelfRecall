@@ -5,7 +5,7 @@ import {
   ASKED,
   BY_STYLE,
   CAUGHT,
-  CAUGHT_BEFORE,
+  CAUGHT_OLD_TEST,
   CAUGHT_RANGE,
   LIKELY_RIGHT,
   OTHER_SETS,
@@ -42,7 +42,7 @@ const FLAGS = [
 export default function AccuracyPage() {
   return (
     <main className="accuracy">
-      <h1>It finds about four in five recalled products</h1>
+      <h1>It finds about seven in ten recalled products</h1>
       <p className="intro">
         We typed in {CAUGHT.total} household products that really were recalled. ShelfRecall showed the right
         notice for {CAUGHT.hits} and missed {missed}. For {ASKED.hits} of those it said “Need more
@@ -71,8 +71,9 @@ export default function AccuracyPage() {
       </figure>
       <p>
         With only {CAUGHT.total} products, the true rate could be anywhere from about{" "}
-        {CAUGHT_RANGE[0]}% to {CAUGHT_RANGE[1]}%. Our goal is 95%. The first version found{" "}
-        {CAUGHT_BEFORE}.
+        {CAUGHT_RANGE[0]}% to {CAUGHT_RANGE[1]}%. Our goal is 95%. An older test gave{" "}
+        {CAUGHT_OLD_TEST.hits} of {CAUGHT_OLD_TEST.total}, but we had used it many times, so we wrote
+        a new one.
       </p>
 
       <h2>Typing the brand helps most</h2>
@@ -121,9 +122,9 @@ export default function AccuracyPage() {
       <ul className="limits">
         <li>We wrote the test items ourselves. Real lists are messier, so results may be worse.</li>
         <li>
-          An earlier try did badly on some of the household items, and we changed the matcher because of it.
-          That makes this test less independent than we wanted. Only 94 of the unrelated items
-          were kept aside until the end.
+          The household items are new and were only scored once. But we knew how the matcher works
+          and had the notices in front of us when we wrote them. The meat, poultry and egg items had
+          been scored several times before.
         </li>
         <li>
           Some notices only list their products in a separate file that we can’t read yet. Those are

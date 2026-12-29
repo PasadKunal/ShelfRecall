@@ -6,17 +6,18 @@ The lines were written by the project, not by real users. See
 
 ## Current scores, December 28, 2026
 
-Commit `377d01e`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
-together.
+The matcher from commit `377d01e`, with 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA
+notices, all searched together. Household goods use the [new final
+test](README.md#the-new-final-test), scored once. The others use their first final half.
 
-| Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) | Car seats (NHTSA) |
+| Final test | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) | Car seats (NHTSA) |
 | --- | --- | --- | --- | --- |
-| Catch rate | 80 of 100 (71% to 87%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) | 27 of 30 (74% to 97%) |
-| Precision of "Likely match" | 14 of 14 (78% to 100%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
-| False flags, similar products | 19 of 100 (13% to 28%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
-| False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set | not in this set |
-| False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) | 0 of 15 (0% to 20%) |
-| Missed, but asked for more detail | 9 of 20 | 2 of 7 | 3 of 5 | 0 of 3 |
+| Catch rate | 72 of 100 (63% to 80%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) | 27 of 30 (74% to 97%) |
+| Precision of "Likely match" | 17 of 18 (74% to 99%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
+| False flags, similar products | 17 of 100 (11% to 26%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
+| False flags, unrelated items | 0 of 100 (0% to 4%) | not in this set | not in this set | not in this set |
+| False flags, everyday items | not in this set | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) | 0 of 15 (0% to 20%) |
+| Missed, but asked for more detail | 8 of 28 | 2 of 7 | 3 of 5 | 0 of 3 |
 
 | Tuning half | Household goods | FDA | USDA | Car seats |
 | --- | --- | --- | --- | --- |
@@ -26,27 +27,46 @@ together.
 | False flags, everyday items | 2 of 94 | 0 of 40 | 2 of 40 | 0 of 15 |
 | Missed, but asked for more detail | 19 of 23 | 5 of 9 | 0 of 1 | 0 of 3 |
 
-Household goods in the final half by how the line was typed:
+Household goods by how the line was typed:
 
-| Style | Final half |
-| --- | --- |
-| With a model number | 14 of 14 |
-| Brand and product | 47 of 52 |
-| Brand with a typo | 11 of 13 |
-| No brand | 8 of 21 |
+| Style | New final test | Old final half |
+| --- | --- | --- |
+| With a model number | 12 of 12 | 14 of 14 |
+| Brand and product | 46 of 57 | 47 of 52 |
+| Brand with a typo | 7 of 10 | 11 of 13 |
+| No brand | 7 of 21 | 8 of 21 |
 
 The catch rate goal of 95% is still not met for any of them.
 
 **How independent these are.** The FDA and car seat final halves were first scored after
 the rules were fixed. After that, one more bug was found on the live site and fixed (see
-below), and all four were scored again. The household and USDA halves had been scored
-several times before, so read them as a check that nothing broke.
+below), and all four were scored again. The USDA half had been scored several times before, so read it as a check that nothing
+broke. The new household test was written after the rules were fixed, committed in
+`57f088e` and then scored once. Nothing was changed because of it.
 
 Car seats look best, but they are also the easiest: there are few notices, and they name
 the model plainly. A few brands make most car seats, so the same brands appear in both
 halves. By style, the final half caught 21 of 21 with a brand, 1 of 2 with a typo and
 5 of 7 without a brand. Every line was written by the project, with the notices at
 hand.
+
+### The new final test scored lower
+
+The same matcher caught 72 of 100 on the new household test and 80 of 100 on the old final
+half. With 100 lines each, a gap of 8 can be luck. But the old half had been scored many
+times while the matcher changed, so its score may also have been too kind. We use the
+lower, newer one.
+
+| Household goods | New final test | Old final half |
+| --- | --- | --- |
+| Catch rate | 72 of 100 | 80 of 100 |
+| Right "Likely match" answers | 17 of 18 | 14 of 14 |
+| False flags, similar products | 17 of 100 | 19 of 100 |
+| False flags, unrelated and everyday items | 0 of 100 | 0 of 144 |
+| Missed, but asked for more detail | 8 of 28 | 9 of 20 |
+
+The other 20 misses got "No match found", the dangerous kind. We haven't read any of the
+misses, so we can't say what caused them.
 
 ### Known brands and typos
 
@@ -68,7 +88,7 @@ No set has more false flags than before. But the gain on the final half is one c
 seven. The fixes were made for misses we had read, so the tuning half flatters them. In
 the USDA final half one line was gained and another lost. We didn't read either.
 
-The final half has now been scored many times. New final lines are the next step.
+The household final half had been scored many times by then, so new lines were written.
 
 ### Meaning search didn't earn its place
 

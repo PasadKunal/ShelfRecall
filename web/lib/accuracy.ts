@@ -1,27 +1,27 @@
-// Scores for the final half of the test set. A test compares them with
+// Scores for the final tests. A test compares them with
 // eval/results.md, so update both together.
 export type Score = { hits: number; total: number };
 
 export const TESTED = "2026-12-28";
 
-export const CAUGHT: Score = { hits: 80, total: 100 };
-export const CAUGHT_RANGE = [71, 87];
-export const CAUGHT_BEFORE = 67;
+export const CAUGHT: Score = { hits: 72, total: 100 };
+export const CAUGHT_RANGE = [63, 80];
+// The same matcher on the older test, which had been used many times.
+export const CAUGHT_OLD_TEST: Score = { hits: 80, total: 100 };
 
 // Of the missed ones, how many got "Need more detail" and not "No match found".
-export const ASKED: Score = { hits: 9, total: 20 };
+export const ASKED: Score = { hits: 8, total: 28 };
 
 export const BY_STYLE: { label: string; name: string; score: Score }[] = [
-  { label: "With a model number", name: "With a model number", score: { hits: 14, total: 14 } },
-  { label: "Brand and product", name: "Brand and product", score: { hits: 47, total: 52 } },
-  { label: "Misspelled brand", name: "Brand with a typo", score: { hits: 11, total: 13 } },
-  { label: "No brand", name: "No brand", score: { hits: 8, total: 21 } },
+  { label: "With a model number", name: "With a model number", score: { hits: 12, total: 12 } },
+  { label: "Brand and product", name: "Brand and product", score: { hits: 46, total: 57 } },
+  { label: "Misspelled brand", name: "Brand with a typo", score: { hits: 7, total: 10 } },
+  { label: "No brand", name: "No brand", score: { hits: 7, total: 21 } },
 ];
 
-export const LIKELY_RIGHT: Score = { hits: 14, total: 14 };
-export const SIMILAR_FLAGGED: Score = { hits: 19, total: 100 };
-// 50 unrelated items and 94 everyday items.
-export const UNRELATED_FLAGGED: Score = { hits: 0, total: 144 };
+export const LIKELY_RIGHT: Score = { hits: 17, total: 18 };
+export const SIMILAR_FLAGGED: Score = { hits: 17, total: 100 };
+export const UNRELATED_FLAGGED: Score = { hits: 0, total: 100 };
 
 // The smaller tests, one for each other agency. "column" is its place in results.md.
 export const OTHER_SETS = [

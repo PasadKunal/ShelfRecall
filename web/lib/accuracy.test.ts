@@ -6,6 +6,7 @@ import {
   ASKED,
   BY_STYLE,
   CAUGHT,
+  CAUGHT_OLD_TEST,
   CAUGHT_RANGE,
   LIKELY_RIGHT,
   OTHER_SETS,
@@ -16,7 +17,7 @@ import {
 const results = readFileSync(new URL("../../eval/results.md", import.meta.url), "utf8");
 const current = results.split(/^## /m).find((part) => part.startsWith("Current scores"));
 
-// The first row with this name is in the table for the final half.
+// The first row with this name is in the table for the final tests.
 function row(name: string): string[] {
   const line = current?.split("\n").find((text) => text.startsWith(`| ${name} |`));
   assert.ok(line, `no row called ${name}`);
@@ -31,13 +32,8 @@ test("the accuracy page shows the recorded scores", () => {
   assert.equal(row("Catch rate")[2], withRange(CAUGHT, CAUGHT_RANGE));
   assert.ok(row('Precision of "Likely match"')[2].startsWith(`${text(LIKELY_RIGHT)} `));
   assert.ok(row("False flags, similar products")[2].startsWith(`${text(SIMILAR_FLAGGED)} `));
-  const [unrelated, everyday] = ["unrelated", "everyday"].map((kind) =>
-    row(`False flags, ${kind} items`)[2].match(/^(\d+) of (\d+) /)!.slice(1).map(Number),
-  );
-  assert.deepEqual(
-    { hits: unrelated[0] + everyday[0], total: unrelated[1] + everyday[1] },
-    UNRELATED_FLAGGED,
-  );
+  assert.ok(row("False flags, unrelated items")[2].startsWith(`${text(UNRELATED_FLAGGED)} `));
+  assert.ok(current?.includes(`${text(CAUGHT_OLD_TEST)} on the old final`));
   assert.equal(row("Missed, but asked for more detail")[2], text(ASKED));
   assert.equal(ASKED.total, CAUGHT.total - CAUGHT.hits);
   for (const { name, score } of BY_STYLE) assert.equal(row(name)[2], text(score));
