@@ -115,7 +115,8 @@ ones and 100 unrelated items. It only covers household goods, the set used the m
   line easier without meaning to. Lines from real people would still be better.
 
 Score it with `python eval/score.py final2`. It follows the rules of a final half: only
-totals, and a change made because of its result has to be explained in the results.
+totals, and a change made because of its result has to be explained in the results. That
+has happened [once](results.md#other-names-and-a-rule-that-didnt-hold-up).
 
 **The old household final half is retired.** From December 28, 2026 its misses may be read
 and used to improve the matcher, like the tuning half, so its scores no longer count as a

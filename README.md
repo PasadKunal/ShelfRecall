@@ -16,7 +16,7 @@ and eggs, and NHTSA recalls for child car seats. FDA and USDA go back five years
 updated daily. Vehicles and tires are not covered, and FDA's public notices don't include
 every FDA recall.
 
-**Accuracy:** in our tests it found 72 of 100 recalled household products, 33 of 40
+**Accuracy:** in our tests it found 74 of 100 recalled household products, 33 of 40
 FDA products, 35 of 40 USDA products and 27 of 30 car seats, so it still misses more
 than one in four household products. It also flags some similar products that were not recalled. We wrote the test lines
 ourselves, so real lists may do worse. See the [accuracy

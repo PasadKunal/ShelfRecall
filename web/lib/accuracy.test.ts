@@ -6,7 +6,7 @@ import {
   ASKED,
   BY_STYLE,
   CAUGHT,
-  CAUGHT_OLD_TEST,
+  CAUGHT_BEFORE,
   CAUGHT_RANGE,
   LIKELY_RIGHT,
   OTHER_SETS,
@@ -33,7 +33,7 @@ test("the accuracy page shows the recorded scores", () => {
   assert.ok(row('Precision of "Likely match"')[2].startsWith(`${text(LIKELY_RIGHT)} `));
   assert.ok(row("False flags, similar products")[2].startsWith(`${text(SIMILAR_FLAGGED)} `));
   assert.ok(row("False flags, unrelated items")[2].startsWith(`${text(UNRELATED_FLAGGED)} `));
-  assert.ok(current?.includes(`${text(CAUGHT_OLD_TEST)} on the old final`));
+  assert.equal(row("Household catches, new final test")[2], text(CAUGHT_BEFORE));
   assert.equal(row("Missed, but asked for more detail")[2], text(ASKED));
   assert.equal(ASKED.total, CAUGHT.total - CAUGHT.hits);
   for (const { name, score } of BY_STYLE) assert.equal(row(name)[2], text(score));

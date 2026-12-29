@@ -5,7 +5,7 @@ import {
   ASKED,
   BY_STYLE,
   CAUGHT,
-  CAUGHT_OLD_TEST,
+  CAUGHT_BEFORE,
   CAUGHT_RANGE,
   LIKELY_RIGHT,
   OTHER_SETS,
@@ -71,9 +71,8 @@ export default function AccuracyPage() {
       </figure>
       <p>
         With only {CAUGHT.total} products, the true rate could be anywhere from about{" "}
-        {CAUGHT_RANGE[0]}% to {CAUGHT_RANGE[1]}%. Our goal is 95%. An older test gave{" "}
-        {CAUGHT_OLD_TEST.hits} of {CAUGHT_OLD_TEST.total}, but we had used it many times, so we wrote
-        a new one.
+        {CAUGHT_RANGE[0]}% to {CAUGHT_RANGE[1]}%. Our goal is 95%. The version before
+        this one found {CAUGHT_BEFORE.hits}.
       </p>
 
       <h2>Typing the brand helps most</h2>
@@ -122,8 +121,8 @@ export default function AccuracyPage() {
       <ul className="limits">
         <li>We wrote the test items ourselves. Real lists are messier, so results may be worse.</li>
         <li>
-          The household items are new and were only scored once. But we knew how the matcher works
-          and had the notices in front of us when we wrote them. The meat, poultry and egg items had
+          We knew how the matcher works and had the notices in front of us when we wrote the household
+          items. We also removed one matching rule after seeing that it lowered the score. The meat, poultry and egg items had
           been scored several times before.
         </li>
         <li>
