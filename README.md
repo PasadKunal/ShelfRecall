@@ -1,112 +1,115 @@
 # ShelfRecall
 
-Paste a list of items, or choose a spreadsheet, and find out whether any of them has
-been recalled. The file is read in your browser and never uploaded.
+Paste a list of items and find out whether any of them has been recalled.
 
-You can also save a list. It is checked again every day, and you can get an email when
-something new matches.
-
-ShelfRecall is meant for places that handle donated or used goods, such as food
-pantries, thrift stores and daycares. They have no purchase records, so a
-manufacturer can't contact them about a recall.
-
-**Try it:** https://shelfrecall.vercel.app. The first check can take about a minute
+**[Try it live](https://shelfrecall.vercel.app)**. The first check can take about a minute
 if nobody has used it recently.
 
-**Status:** early. It checks lists against CPSC recalls for household goods, FDA's
-public notices for food, medicine and cosmetics, and USDA notices for meat, poultry
-and eggs, and NHTSA recalls for child car seats. FDA and USDA go back five years. All are
-updated daily. Vehicles and tires are not covered, and FDA's public notices don't include
-every FDA recall.
+![Results for four items: a likely match for a DeWalt charger, a possible match for a Moulinex juicer, a dishwasher that needs more detail, and an item with no match](docs/images/results.png)
 
-**Accuracy:** in our tests it found 74 of 100 recalled household products, 33 of 40
-FDA products, 35 of 40 USDA products and 27 of 30 car seats, so it still misses more
-than one in four household products. It also flags some similar products that were not recalled. We wrote the test lines
-ourselves, so real lists may do worse. See the [accuracy
-page](https://shelfrecall.vercel.app/accuracy) or the [full
-results](eval/results.md).
+## Why
+
+Food pantries, thrift stores and daycares handle donated and used goods. They have no
+purchase records, so a manufacturer can't tell them about a recall. Looking up every item by
+hand, on four agency websites, isn't realistic.
+
+ShelfRecall checks up to 1,000 items at once against about 11,800 official U.S. notices:
+
+| Agency | Covers |
+| --- | --- |
+| CPSC | Household goods, toys, furniture and appliances, since 1973 |
+| FDA | Public notices for food, medicine and cosmetics, last five years |
+| USDA | Meat, poultry and eggs, last five years |
+| NHTSA | Child car seats |
+
+## What it does
+
+- **Checks a pasted list or a spreadsheet.** The file is read in the browser and never
+  uploaded.
+- **Copes with how people type:** misspelled brands ("grako"), missing model numbers, and
+  other names for the same thing ("juicer" for "juice extractor").
+- **Checks saved lists again every day** and can send one email when something new matches.
+  People sign in with an emailed link, so there are no passwords.
+- **Says when it can't tell.** "White dishwasher" gets "Need more detail", because "no match"
+  would sound like an all-clear.
+
+## How well it works
+
+Measured on test items that weren't used to write the matching rules:
+
+| Recalled products found | Score | True rate, 95% interval |
+| --- | --- | --- |
+| Household goods | 74 of 100 | 65% to 82% |
+| Food, medicine, cosmetics | 33 of 40 | 68% to 91% |
+| Meat, poultry, eggs | 35 of 40 | 74% to 95% |
+| Child car seats | 27 of 30 | 74% to 97% |
+
+**The goal is 95%, so it isn't there yet.** It also flagged 17 of 100 similar household
+products that weren't recalled. We wrote the test items ourselves, so real lists may do
+worse, and one rule was removed after it lowered these scores. The [accuracy
+page](https://shelfrecall.vercel.app/accuracy) has the summary, and the [full
+results](eval/results.md) include the ideas that failed.
+
+## How it works
+
+```mermaid
+flowchart LR
+    agencies["CPSC, FDA,<br>USDA, NHTSA"] --> job["Daily job<br>(GitHub Actions)"]
+    job -->|"load recalls,<br>check saved lists"| db[("Postgres<br>(Neon)")]
+    job -->|"new matches"| mail["Email<br>(Gmail)"]
+    person(["Person"]) --> web["Website<br>(Next.js, Vercel)"]
+    web --> api["Matching API<br>(FastAPI, Render)"]
+    api --> db
+    web -->|"sign-in links"| mail
+```
+
+1. **Load.** Each agency publishes in a different format. The daily job turns them all into
+   one shape. If one agency is down, the others still update.
+2. **Match.** A shared model number or barcode gives "Likely match". The same brand and a
+   similar description gives "Check this". Rare words count more than common ones, and every
+   match says why it was made.
+3. **Watch.** New matches and their alerts are saved together, so a crash can't lose one. A
+   second check, outside GitHub, sends a warning if the data gets old.
+
+## Decisions worth reading
+
+- [A language model didn't earn its place](docs/decisions/0010-fix-causes-not-meaning.md).
+  Within one brand it would have caught about 3 more items and wrongly flagged about 7.
+- [Show recalls rather than hide them](docs/decisions/0011-show-rather-than-hide.md). A rule
+  that more than halved the false flags also hid real recalls, so it was removed.
+- [Sign-in without passwords](docs/decisions/0008-saved-lists.md), and what a leaked database
+  would not reveal.
+- [Alert emails](docs/decisions/0012-alert-emails.md): why a rare duplicate is better than a
+  lost alert.
+
+All twelve are in [docs/decisions](docs/decisions).
 
 ## Ground rules
 
-- We never say a product is safe. The most we say is "no match found", with the
-  date and the sources checked.
+- It never says a product is safe. The most it says is "no match found", with the date and
+  the sources checked.
 - Every match links to the official notice.
-- A list is not stored unless the person chooses to save it. They can delete it, or their
-  whole account, at any time.
+- A list isn't stored unless the person saves it. They can delete it, or their whole account,
+  at any time.
 
-## Database
+## Not covered
 
-Requires Docker.
+Vehicles, tires, and FDA recalls that weren't announced to the public.
 
-```bash
-docker compose up -d --wait
-```
+## Run it
 
-This starts an empty Postgres on port 5432.
+You need Docker, Python 3.11 or newer, and Node.js 22.18 or newer. Follow
+[docs/setup.md](docs/setup.md), or [docs/hosting.md](docs/hosting.md) to put it online.
 
-## Load recalls
+| Folder | What is in it |
+| --- | --- |
+| [fetchers](fetchers) | Downloads recalls and loads them into Postgres |
+| [api](api) | The matcher, the web API, saved lists and alerts |
+| [web](web) | The website |
+| [eval](eval) | The test items, the scoring script and the results |
+| [db](db) | Database migrations |
 
-Requires Python 3.11 or newer.
-
-```bash
-cd fetchers
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python -m shelfrecall_fetchers.migrate
-python -m shelfrecall_fetchers.load
-```
-
-This downloads every CPSC recall since 1973, about 28 MB, all USDA
-notices, about 13 MB, NHTSA's car seat recalls and FDA's public notices. FDA takes about six minutes, because
-its site asks for 30 seconds between requests. Add `--source cpsc` to load only one. Running it again
-updates what is already there. `migrate` applies any new files in
-[db/migrations](db/migrations), so run both again after adding one.
-
-## Check a list
-
-```bash
-cd api
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python -m shelfrecall_api.check "grako stroller" "wooden crib"
-```
-
-To run the web API, start `uvicorn shelfrecall_api.app:app --reload` and open
-http://127.0.0.1:8000/docs. Lists sent to `/check` are not saved or logged.
-
-Saved lists need a shared secret, so that only the website can sign people in. Start both
-the API and the website with the same `SITE_KEY`, such as `SITE_KEY=local`. After loading
-recalls, `python -m shelfrecall_api.recheck` checks every saved list again.
-
-The rules are explained in
-[docs/decisions](docs/decisions).
-
-## Website
-
-Requires Node.js 22.18 or newer. With the web API running:
-
-```bash
-cd web
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. Set `API_URL` if the API is not on port 8000. In development,
-sign-in links are printed in the terminal instead of emailed.
-
-## Feed test
-
-```bash
-cd fetchers && source .venv/bin/activate
-python -m shelfrecall_fetchers.feed_test --days 90
-```
-
-Results are in [docs/feed-test.md](docs/feed-test.md).
-
-## Tests
-
-Run `pytest` in `fetchers`, `api` and `eval`, and `npm test` in `web`. GitHub runs all of
-them on every push. Hosting is described in [docs/hosting.md](docs/hosting.md).
+Tests run on every push.
 
 ## License
 
