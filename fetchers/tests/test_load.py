@@ -1,10 +1,14 @@
 """These tests need the local database. Without it they are skipped."""
 
 import json
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 
-from shelfrecall_fetchers import feeds
+import httpx
+import pytest
+
+from shelfrecall_fetchers import feeds, load
 from shelfrecall_fetchers.load import fetch_fda, remove_expired, save_recalls
 from shelfrecall_fetchers.recall import Product, Recall
 
@@ -91,3 +95,20 @@ def test_fda_pages_stop_once_they_are_old_enough(monkeypatch, tmp_path):
     recalls = fetch_fda(None, date.today() - timedelta(days=90))
     assert [recall.recall_number for recall in recalls] == ["1", "20"]
     assert asked == [1, 20, 200]
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError("down"), TypeError("a field is null")])
+def test_one_broken_feed_does_not_hold_back_the_others(monkeypatch, capsys, error):
+    def broken(client, since):
+        raise error
+
+    saved = []
+    monkeypatch.setattr(load, "SOURCES", {"fda": broken, "cpsc": lambda client, since: ["x"]})
+    monkeypatch.setattr(load, "save_recalls", lambda connection, recalls: saved.append(recalls))
+    for name in ("remove_expired", "rebuild_brands", "rebuild_words"):
+        monkeypatch.setattr(load, name, lambda *args: None)
+    monkeypatch.setattr(load.psycopg, "connect", lambda url: nullcontext())
+    monkeypatch.setattr("sys.argv", ["load"])
+    with pytest.raises(SystemExit, match="Not updated: fda"):
+        load.main()
+    assert saved == [["x"]]

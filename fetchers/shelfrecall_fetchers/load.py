@@ -10,7 +10,6 @@ import argparse
 import json
 import os
 import sys
-import zipfile
 from collections.abc import Iterable
 from datetime import date, timedelta
 from pathlib import Path
@@ -162,13 +161,14 @@ def main() -> None:
     failed = []
     with feeds.make_client() as client:
         for source in [args.source] if args.source else SOURCES:
-            # One agency being down shouldn't hold back the others. Its stored
+            # One agency's trouble shouldn't hold back the others. Its stored
             # recalls stay, and the site keeps showing when they were updated.
             try:
                 fetched[source] = SOURCES[source](client, since)
                 if not fetched[source]:
                     raise ValueError("no recalls in the answer")
-            except (httpx.HTTPError, zipfile.BadZipFile, ValueError, LookupError) as error:
+            except Exception as error:  # A changed feed can fail in any way.
+                fetched.pop(source, None)
                 failed.append(source)
                 print(f"{source} failed: {error!r}", file=sys.stderr)
 
