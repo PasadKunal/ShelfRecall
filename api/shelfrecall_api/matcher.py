@@ -28,10 +28,14 @@ FIT_WITH_BRAND = 0.6
 FIT_WITHOUT_BRAND = 0.75
 # "Oil painting" shares two words with a lighter fluid recall. Three is evidence.
 WORDS_WITHOUT_BRAND = 3
+WORDS_FOR_DESCRIBED_BRAND = 2
 # If more notices than this fit a line without a brand, it is too vague.
 MAX_WITHOUT_BRAND = 40
 # A word is used as a brand if it is the maker in this share of its notices.
 BRAND_SHARE = 0.1
+
+# Ordinary words this long are corrected when one letter is off.
+MIN_FIXED_WORD = 6
 
 ADD_BRAND = (
     "We can't tell the brand from this. Add the brand and, if you can find it, the "
@@ -144,12 +148,23 @@ def _read_line(connection: psycopg.Connection, item: str) -> _Line:
         rows = connection.execute(
             # Closest first, so the same line always gets the same answer.
             """
-            SELECT brand FROM recall_brands WHERE brand %% %s
-            GROUP BY brand ORDER BY similarity(brand, %s) DESC, brand
+            SELECT real, is_brand FROM (
+                SELECT DISTINCT brand AS real, true AS is_brand
+                FROM recall_brands WHERE brand %% %s
+                UNION ALL SELECT word, false FROM common_words WHERE word %% %s
+            ) AS known ORDER BY similarity(real, %s) DESC, is_brand DESC, real
             """,
-            (word, word),
+            (word, word, word),
         )
-        brands |= {brand: (word,) for (brand,) in rows if is_typo(word, brand)}
+        close = [(real, is_brand) for real, is_brand in rows if is_typo(word, real)]
+        # "Batery" is closer to battery than to a brand called Bakery. Short words are
+        # left alone: "linge", from the brand La Linge, is one letter from hinge.
+        if close and not close[0][1] and len(word) >= MIN_FIXED_WORD:
+            fixed = close[0][0]
+            tokens = [fixed if token == word else token for token in tokens]
+            common.add(fixed)
+        else:
+            brands |= {real: (word,) for real, is_brand in close if is_brand}
 
     # "Safety 1st" and "4moms" look like model numbers but are names.
     names = {"".join(typed).upper() for typed in brands.values()}
@@ -235,14 +250,52 @@ def _notice_codes(notice: str) -> frozenset[str]:
     return frozenset(model_codes(notice))
 
 
+_CAPITAL_RUN = re.compile(r"[A-Z][\w'’]*(?: [A-Z][\w'’]*)*")
+
+
+@lru_cache(maxsize=4096)
+def _named_in(description: str) -> frozenset[str]:
+    """Capitalized words in the running text of a notice, and pairs of them that it
+    calls a brand. Other pairs can be a kind of product, such as "Zero Turn"."""
+    names = set()
+    for run in _CAPITAL_RUN.finditer(description):
+        found = words(run.group())
+        names.update(found)
+        nearby = description[max(0, run.start() - 25) : run.end() + 25]
+        if "brand" in nearby.lower():
+            names.update(" ".join(pair) for pair in zip(found, found[1:], strict=False))
+    return frozenset(names)
+
+
+def _described_brands(line: _Line, description: str) -> dict[str, tuple[str, ...]]:
+    """Brands a notice mentions only in its text, such as "sold under the Betty Blue
+    brand name". A single word has to be a brand we know."""
+    named = _named_in(description)
+    pairs = {
+        f"{a} {b}": (a, b)
+        for a, b in zip(line.tokens, line.tokens[1:], strict=False)
+        if not {stem(a), stem(b)} & _DESCRIBING and not (a.isdigit() or b.isdigit())
+    }
+    single = {
+        brand: typed
+        for brand, typed in line.brands.items()
+        if " " not in brand and brand not in line.common
+    }
+    return {name: typed for name, typed in (pairs | single).items() if name in named}
+
+
 def _is_distinctive(code: str) -> bool:
     """"255" could be anything. "ZL2672112" could not."""
     return len(code) >= 5 or (len(code) >= 4 and not code.isdigit())
 
 
-def _score(line: _Line, row: tuple, fit: float) -> Match | None:
+def _score(
+    line: _Line, row: tuple, fit: float, described: dict[str, tuple[str, ...]]
+) -> Match | None:
     recall_id, source, number, title, url, recall_date, description, *rest = row
     models, upcs, products, brands = rest
+    known = described | line.brands
+    brands = brands or list(described)
 
     def match(answer: Answer, score: float, reasons: list[str]) -> Match:
         return Match(answer, number, title, url, recall_date, reasons, score, recall_id)
@@ -252,7 +305,7 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
 
     notice_words = _notice_words(f"{title} {products}")
     typed_words = {stem(word) for word in line.tokens}
-    brand_words = {stem(word) for brand in brands for word in line.brands[brand]}
+    brand_words = {stem(word) for brand in brands for word in known[brand]}
     product_words = (typed_words & notice_words) - brand_words - _DESCRIBING
 
     same_model = line.models & set(models)
@@ -289,7 +342,9 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
     # A rare brand name can cover most of the line by itself, so a product word
     # has to agree too.
     if brands:
-        similar = product_words and fit >= FIT_WITH_BRAND
+        # A brand that is only mentioned in the text is weaker evidence.
+        needed = WORDS_FOR_DESCRIBED_BRAND if described else 1
+        similar = len(product_words) >= needed and fit >= FIT_WITH_BRAND
     else:
         similar = len(product_words) >= WORDS_WITHOUT_BRAND and fit >= FIT_WITHOUT_BRAND
         if source == "nhtsa" and not product_words - _CAR_SEAT_WORDS:
@@ -349,16 +404,16 @@ def check_item(
     line = _read_line(connection, item)
     fits = _fits(connection, line)
     close = [id_ for id_, fit in fits.items() if fit >= FIT_WITH_BRAND]
-    scored = [
-        (row, _score(line, row, fits.get(row[0], 0.0)))
-        for row in _candidates(connection, line, close)
-    ]
-    matches = [match for _, match in scored if match]
+    matches, unbranded = [], []
+    for row in _candidates(connection, line, close):
+        # Other agencies name the brand. USDA copies labels in capitals.
+        described = _described_brands(line, row[6]) if row[1] == "cpsc" and not row[-1] else {}
+        match = _score(line, row, fits.get(row[0], 0.0), described)
+        if match:
+            matches.append(match)
+            if match.answer is Answer.CHECK and not row[-1] and not described:
+                unbranded.append(match)
     # Without a brand, "wooden crib" fits dozens of notices and points to none.
-    unbranded = [
-        match for row, match in scored
-        if match and match.answer is Answer.CHECK and not row[-1]
-    ]
     too_vague = len(unbranded) > MAX_WITHOUT_BRAND
     if too_vague:
         matches = [match for match in matches if match not in unbranded]

@@ -132,3 +132,48 @@ def test_an_ordinary_word_that_is_also_a_brand_is_not_a_brand(connection):
     assert check_item(connection, "folding heater").answer is Answer.DETAIL
     connection.execute("INSERT INTO common_words VALUES ('kwix')")
     assert check_item(connection, "kwix pizza").answer is Answer.NONE
+
+
+def test_a_typo_in_an_ordinary_word_is_corrected(connection):
+    assert check_item(connection, "zorbex woodden cribs").answer is Answer.CHECK
+    add_recall(connection, "Y-1", "Zorbex Recalls Heaters", "Heater", ["zorbex"])
+    connection.execute("INSERT INTO common_words VALUES ('heaters')")
+    index_words(connection)
+    assert check_item(connection, "zorbex heatters").answer is Answer.CHECK
+
+
+def test_a_short_unknown_word_is_not_corrected(connection):
+    # One letter from "chair", but it could be a name.
+    result = check_item(connection, "bright home chaer")
+    assert result.answer is not Answer.CHECK
+
+
+def described(connection, text, source="cpsc"):
+    add_recall(
+        connection, "D-1", "Girls Jackets Recalled", "Hooded Fleece Jackets", ["importco"],
+        text=text, source=source,
+    )
+    for word in ("hooded", "fleece", "jacket", "jackets", "plum", "tree", "road"):
+        connection.execute("INSERT INTO common_words VALUES (%s) ON CONFLICT DO NOTHING", (word,))
+    index_words(connection)
+    # The real index also holds the start of the description, with a lower weight.
+    connection.execute(
+        """
+        UPDATE recall_words SET words = words || to_tsvector('english', description)
+        FROM recalls WHERE id = recall_id AND recall_number = 'D-1'
+        """
+    )
+
+
+def test_a_brand_named_only_in_the_text_counts(connection):
+    described(connection, "The jackets were sold under the Plum Tree brand name.")
+    result = check_item(connection, "plum tree hooded jacket")
+    assert result.answer is Answer.CHECK
+    assert result.matches[0].reasons[0] == "Same brand: plum tree"
+    # One product word isn't enough when the brand is only mentioned.
+    assert check_item(connection, "plum tree jacket").answer is not Answer.CHECK
+
+
+def test_capitals_alone_do_not_make_a_brand(connection):
+    described(connection, "The jackets have a Plum Tree print.")
+    assert check_item(connection, "plum tree hooded jacket").answer is not Answer.CHECK
