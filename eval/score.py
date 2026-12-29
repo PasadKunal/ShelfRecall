@@ -129,7 +129,9 @@ def main() -> None:
     parser.add_argument("--misses", action="store_true", help="show wrong answers")
     parser.add_argument("--set", choices=["cpsc", "usda", "fda", "nhtsa"], default="cpsc")
     args = parser.parse_args()
-    if args.misses and args.half != "tuning":
+    # The household final half was retired when final2 replaced it.
+    practice = args.half == "tuning" or (args.half == "final" and args.set == "cpsc")
+    if args.misses and not practice:
         parser.error("Looking at misses in a final test would spoil it.")
     if args.half == "final2" and args.set != "cpsc":
         parser.error("final2 only has household goods.")

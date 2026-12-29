@@ -117,6 +117,10 @@ ones and 100 unrelated items. It only covers household goods, the set used the m
 Score it with `python eval/score.py final2`. It follows the rules of a final half: only
 totals, and a change made because of its result has to be explained in the results.
 
+**The old household final half is retired.** From December 28, 2026 its misses may be read
+and used to improve the matcher, like the tuning half, so its scores no longer count as a
+fair test. The final halves for FDA, USDA and car seats are still off limits.
+
 ## Files
 
 - `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
@@ -124,7 +128,7 @@ totals, and a change made because of its result has to be explained in the resul
   empty when the product wasn't recalled.
 - `everyday.csv`, `usda.csv`, `fda.csv`, `nhtsa.csv` and `final2.csv` hold the items described above.
 - `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
-  list misses for a final test.
+  list misses for a final test that is still in use.
 
 ## Order of work
 
