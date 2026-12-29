@@ -207,11 +207,10 @@ def test_other_names_for_a_product_are_found(connection, title, item):
     assert check_item(connection, item).matches[0].recall_number == "T-9"
 
 
-def test_the_notice_has_to_be_about_the_main_word(connection):
+def test_an_accessory_of_the_brand_is_still_shown(connection):
+    # Hiding these also hid real recalls, see eval/results.md.
     named(connection, "Quorvo Bicycles")
-    assert check_item(connection, "quorvo bike").answer == Answer.CHECK
-    assert check_item(connection, "quorvo bike with bell").answer == Answer.CHECK
-    assert check_item(connection, "quorvo bike bell").answer == Answer.NONE
+    assert check_item(connection, "quorvo bike bell").answer == Answer.CHECK
 
 
 def test_without_a_brand_one_word_can_come_from_the_text(connection):

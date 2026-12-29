@@ -3,7 +3,7 @@
 The rules, in order:
   same barcode                          -> likely match
   same model, and same brand or product -> likely match
-  same brand and a similar description  -> check this, if it's the same kind of item
+  same brand and a similar description  -> check this
   three product words and a close fit   -> check this, if it fits few notices
   too vague to say                      -> need more detail
   anything else                         -> no match found
@@ -26,8 +26,6 @@ MAX_MATCHES = 5
 # How much of the typed line a notice has to cover, from 0 to 1.
 FIT_WITH_BRAND = 0.6
 FIT_WITHOUT_BRAND = 0.75
-# A closer fit than this is shown even if the notice never names the main word.
-CLOSE_FIT = 0.8
 # "Oil painting" shares two words with a lighter fluid recall. Three is evidence.
 WORDS_WITHOUT_BRAND = 3
 WORDS_FOR_DESCRIBED_BRAND = 2
@@ -415,14 +413,12 @@ def _score(
         return None
     # A rare brand name can cover most of the line by itself, so a product word
     # has to agree too.
-    main = _main_word(line)
     if brands:
         # A brand that is only mentioned in the text is weaker evidence.
         needed = WORDS_FOR_DESCRIBED_BRAND if described else 1
         similar = len(product_words) >= needed and fit >= FIT_WITH_BRAND
-        if similar and fit < CLOSE_FIT and main and stem(main) not in same_words:
-            similar = _is_about(notice_words | _notice_words(description), main)
     else:
+        main = _main_word(line)
         if source == "cpsc" and len(product_words) >= 2 and main:
             # One word may come from the text, if the notice is about the main word.
             # Food notices are too alike for this.
