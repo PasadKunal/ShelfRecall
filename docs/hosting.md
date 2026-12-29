@@ -5,7 +5,7 @@
 | Database | Neon | none |
 | API | Render, from [render.yaml](../render.yaml) | `DATABASE_URL`, `SITE_KEY` |
 | Website | Vercel, root folder `web` | `API_URL`, `SITE_KEY`, and for saved lists `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
-| Daily update | GitHub Actions | secret `DATABASE_URL`, variable `RECALL_UPDATES` |
+| Daily update | GitHub Actions | secret `DATABASE_URL`, variable `RECALL_UPDATES`, and for alert emails the secrets `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
 
 Keep the database address and site key out of the repo and out of messages.
 
@@ -32,7 +32,21 @@ They stay hidden until the website has an address to send sign-in links from.
 3. Deploy the API, after the "Update recalls" workflow has created the new tables.
 4. On Vercel, add `GMAIL_USER` and `GMAIL_APP_PASSWORD`, then redeploy.
 
-To hide them again, remove `GMAIL_USER` and redeploy.
+## Turn on alert emails
+
+GitHub sends these, right after the daily check. Until the secrets are there, alerts wait
+in the database for up to 14 days.
+
+1. Run "Update recalls" once, then deploy the API, so the stop link in the emails works.
+2. In the GitHub repo settings, under Secrets and variables, Actions, add the secrets
+   `GMAIL_USER` and `GMAIL_APP_PASSWORD`, with the same values as on Vercel.
+3. Run the "Test alert email" workflow. The email goes to that mailbox itself.
+
+To stop all alert emails, delete those two secrets.
+
+## Hide saved lists
+
+To hide saved lists again, remove `GMAIL_USER` and redeploy.
 
 ## Good to know
 

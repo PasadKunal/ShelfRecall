@@ -53,3 +53,10 @@ jobs:
       - run: pip install -e ./api
       - name: Check saved lists against the latest recalls
         run: python -m shelfrecall_api.recheck
+      - name: Send alert emails
+        # Also when one list couldn't be checked. The others may have alerts.
+        if: ${{ !cancelled() }}
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python -m shelfrecall_api.alerts
