@@ -139,7 +139,22 @@ def test_a_long_email_is_cut_short():
     assert "And 5 more" in text
 
 
+@pytest.mark.parametrize(("option", "subject"), [("--test", "test"), ("--failed", "failed")])
+def test_notes_only_go_to_our_own_mailbox(monkeypatch, inbox, option, subject):
+    monkeypatch.setenv("GMAIL_USER", SENDER)
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "aaaa bbbb")
+    monkeypatch.setenv("RUN_URL", "https://example.com/run")
+    monkeypatch.setattr(alerts, "gmail", lambda user, password: inbox.append)
+    monkeypatch.setattr("sys.argv", ["alerts", option])
+    alerts.main()
+    (message,) = inbox
+    assert message["To"] == SENDER
+    assert subject in message["Subject"]
+    assert ("https://example.com/run" in message.get_content()) == (option == "--failed")
+
+
 def test_nothing_is_sent_without_a_mailbox(monkeypatch, capsys):
     monkeypatch.delenv("GMAIL_USER", raising=False)
+    monkeypatch.setattr("sys.argv", ["alerts"])
     alerts.main()
     assert "not set up" in capsys.readouterr().out

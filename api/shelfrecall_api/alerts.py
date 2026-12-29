@@ -1,8 +1,9 @@
 """Email people about new matches in their saved lists. Runs after the daily check.
 
-Usage: python -m shelfrecall_api.alerts [--test]
+Usage: python -m shelfrecall_api.alerts [--test | --failed]
 
-With --test it only emails the sending mailbox itself, to show that it works.
+With --test or --failed it only emails the sending mailbox itself: to show that it works, or
+to say that the daily job failed.
 
 Needs GMAIL_USER and GMAIL_APP_PASSWORD. Without them the alerts stay waiting.
 The logs of this job are public. Print totals only, never items or addresses.
@@ -153,12 +154,19 @@ def gmail(user: str, password: str) -> Send:
     return send
 
 
-def write_test(sender: str) -> EmailMessage:
+def write_note(sender: str, failed: bool) -> EmailMessage:
+    """To the mailbox we send from, for whoever runs the site."""
     message = EmailMessage()
-    message["Subject"] = "ShelfRecall test email"
+    message["Subject"] = "ShelfRecall daily job failed" if failed else "ShelfRecall test email"
     message["From"] = Address("ShelfRecall", addr_spec=sender)
     message["To"] = Address(addr_spec=sender)
-    message.set_content("Alert emails can be sent. This is only a test, not about a recall.\n")
+    message.set_content(
+        "Part of the daily job failed, so some recalls or saved lists may not be up to date.\n\n"
+        f"See what went wrong: {os.environ.get('RUN_URL', 'the Actions page on GitHub')}\n\n"
+        "It runs again tomorrow. To try sooner, open that page and choose Re-run failed jobs.\n"
+        if failed
+        else "Alert emails can be sent. This is only a test, not about a recall.\n"
+    )
     return message
 
 
@@ -166,17 +174,19 @@ def main() -> None:
     user = os.environ.get("GMAIL_USER", "").strip()
     # Google shows app passwords with spaces in them.
     password = "".join(os.environ.get("GMAIL_APP_PASSWORD", "").split())
+    failed_job = "--failed" in sys.argv
+    note_only = failed_job or "--test" in sys.argv
     if not user or not password:
-        if "--test" in sys.argv:
+        if note_only:
             raise SystemExit("GMAIL_USER or GMAIL_APP_PASSWORD is missing.")
         print("Alert emails are not set up, so none were sent.")
         return
-    if "--test" in sys.argv:
+    if note_only:
         try:
-            gmail(user, password)(write_test(user))
+            gmail(user, password)(write_note(user, failed_job))
         except (OSError, ValueError) as error:
-            raise SystemExit(f"The test email failed: {type(error).__name__}") from None
-        print("Sent a test email to the sending mailbox")
+            raise SystemExit(f"The email failed: {type(error).__name__}") from None
+        print("Sent an email to the sending mailbox")
         return
     url = os.environ.get("DATABASE_URL") or LOCAL_DATABASE
     # Autocommit, so each email is recorded on its own.
