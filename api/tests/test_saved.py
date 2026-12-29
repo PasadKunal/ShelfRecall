@@ -146,7 +146,7 @@ def test_a_saved_list_comes_back_with_its_answers(client):
     items = ["box of pencils", "zorbex ZX-1005 crib", "zorbex crib", "box of pencils"]
     found = client.get(f"/lists/{saved_id(client, who, items=items)}", headers=who).json()
     assert [(r["item"], r["answer"]) for r in found["results"]] == [
-        ("box of pencils", "No match found"),
+        ("box of pencils", "Need more detail"),
         ("zorbex ZX-1005 crib", "Likely match"),
         ("zorbex crib", "Check this"),
     ]
@@ -154,7 +154,7 @@ def test_a_saved_list_comes_back_with_its_answers(client):
     assert match["url"] == "https://example.com" and not match["new"]
     (summary,) = client.get("/account", headers=who).json()["lists"]
     assert (summary["items"], summary["likely"], summary["matched"]) == (3, 1, 2)
-    assert summary["new"] == 0
+    assert (summary["unclear"], summary["new"]) == (1, 0)
 
 
 def test_a_saved_list_gives_the_same_answers_as_a_check(client):

@@ -25,7 +25,7 @@ def test_check_keeps_the_order_and_links_to_the_notice(client):
     response = client.post("/check", json={"items": ["zorbex crib", "box of pencils"]})
     assert response.status_code == 200
     body = response.json()
-    assert [r["answer"] for r in body["results"]] == ["Check this", "No match found"]
+    assert [r["answer"] for r in body["results"]] == ["Check this", "Need more detail"]
     assert body["results"][0]["matches"][0]["url"] == "https://example.com"
 
 

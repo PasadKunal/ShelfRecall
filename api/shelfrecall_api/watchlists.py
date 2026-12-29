@@ -215,6 +215,8 @@ def get_lists(connection: psycopg.Connection, user_id: UUID) -> list[dict[str, A
                    count(DISTINCT i.id) AS items,
                    count(DISTINCT i.id) FILTER (WHERE m.answer = 'Likely match') AS likely,
                    count(DISTINCT i.id) FILTER (WHERE m.answer IS NOT NULL) AS matched,
+                   count(DISTINCT i.id) FILTER (WHERE m.id IS NULL AND i.note <> '')
+                       AS unclear,
                    count(m.id) FILTER (WHERE m.seen_at IS NULL) AS new
             FROM watchlists w
             LEFT JOIN watch_items i ON i.watchlist_id = w.id
@@ -271,5 +273,6 @@ def get_list(
     for item in items:
         item["matches"] = by_item[item["id"]]
         answers = {match["answer"] for match in item["matches"]}
-        item["answer"] = next((a for a in Answer if a in answers), Answer.NONE)
+        unmatched = Answer.DETAIL if item["note"] else Answer.NONE
+        item["answer"] = next((a for a in Answer if a in answers), unmatched)
     return found | {"results": items}

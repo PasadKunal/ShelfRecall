@@ -81,6 +81,7 @@ class ListSummary(BaseModel):
     items: int
     likely: int
     matched: int
+    unclear: int
     new: int
 
 

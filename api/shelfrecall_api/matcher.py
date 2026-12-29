@@ -5,6 +5,7 @@ The rules, in order:
   same model, and same brand or product -> likely match
   same brand and a similar description  -> check this
   three product words and a close fit   -> check this, if it fits few notices
+  too vague to say                      -> need more detail
   anything else                         -> no match found
 
 The limits below were chosen on the tuning half of the test set in eval/.
@@ -29,8 +30,13 @@ FIT_WITHOUT_BRAND = 0.75
 WORDS_WITHOUT_BRAND = 3
 # If more notices than this fit a line without a brand, it is too vague.
 MAX_WITHOUT_BRAND = 40
+# A word is used as a brand if it is the maker in this share of its notices.
+BRAND_SHARE = 0.1
 
-ADD_BRAND = "Add the brand if you can find it. We can't check this item without one."
+ADD_BRAND = (
+    "We can't tell the brand from this. Add the brand and, if you can find it, the "
+    "model number."
+)
 
 _ACCESSORIES = {
     stem(word)
@@ -57,6 +63,8 @@ _CAR_SEAT_WORDS = {
 class Answer(StrEnum):
     LIKELY = "Likely match"
     CHECK = "Check this"
+    # We looked, but the line fits too many products for "no match" to mean much.
+    DETAIL = "Need more detail"
     NONE = "No match found"
 
 
@@ -295,10 +303,31 @@ def _score(line: _Line, row: tuple, fit: float) -> Match | None:
     return None
 
 
-def _missing_detail(line: _Line) -> str:
+def _names_a_brand(connection: psycopg.Connection, line: _Line) -> bool:
+    """Whether a known brand was typed, and not just a word that is also a brand.
+
+    Chicco is the maker in many of the notices that mention it. Bike and Olive are
+    brands too, but in "bike bell" and "olive oil" they are ordinary words.
+    """
+    if any(" " in brand for brand in line.brands):
+        return True
+    return connection.execute(
+        """
+        SELECT EXISTS (
+            SELECT FROM unnest(%s::text[]) AS typed (brand)
+            WHERE (SELECT count(*) FROM recall_brands b WHERE b.brand = typed.brand)
+                  >= %s * (SELECT coalesce(max(notices), 0) FROM word_counts
+                           WHERE word = ANY(tsvector_to_array(
+                               to_tsvector('english', typed.brand)))))
+        """,
+        (list(line.brands), BRAND_SHARE),
+    ).fetchone()[0]
+
+
+def _missing_detail(connection: psycopg.Connection, line: _Line) -> str:
     """Say what to add when the line is too vague to check properly."""
     names = [word for word in line.tokens if word.isalpha() and word not in line.common]
-    if not names and not line.brands and not line.barcodes:
+    if not names and not line.barcodes and not _names_a_brand(connection, line):
         return ADD_BRAND
     typed_as_brand = {word for typed in line.brands.values() for word in typed}
     if not any(
@@ -337,5 +366,6 @@ def check_item(
         key=lambda m: (m.answer is Answer.LIKELY, m.score, m.recall_date), reverse=True
     )
     if not matches:
-        return Result(item, Answer.NONE, note=ADD_BRAND if too_vague else _missing_detail(line))
+        note = ADD_BRAND if too_vague else _missing_detail(connection, line)
+        return Result(item, Answer.DETAIL if note else Answer.NONE, note=note)
     return Result(item, matches[0].answer, matches[:limit])

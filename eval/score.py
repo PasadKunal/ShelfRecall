@@ -64,6 +64,10 @@ def is_caught(line: Line, result: Result) -> bool:
     return line.recall_number in {match.recall_number for match in result.matches}
 
 
+def is_flagged(result: Result) -> bool:
+    return result.answer in (Answer.LIKELY, Answer.CHECK)
+
+
 def is_right_likely(line: Line, result: Result) -> bool:
     """A "Likely match" is right when it points to the right notice."""
     return any(
@@ -88,8 +92,12 @@ def measure(scored: list[tuple[Line, Result]]) -> dict[str, Rate]:
         "Precision of Likely match": share([is_right_likely(*pair) for pair in likely]),
     }
     for kind in ("similar", "unrelated", "everyday"):
-        flags = [result.answer is not Answer.NONE for _, result in groups[kind]]
+        flags = [is_flagged(result) for _, result in groups[kind]]
         rates[f"False flags, {kind}"] = share(flags)
+    # Not caught, but the person is told that we couldn't check the item. The rest of
+    # the misses are the dangerous kind.
+    missed = [result for line, result in recalled if not is_caught(line, result)]
+    rates["Missed, asked for detail"] = share([r.answer is Answer.DETAIL for r in missed])
     for style in ("model", "brand", "typo", "nobrand"):
         rates[f"Catch rate, {style}"] = share(
             [is_caught(line, result) for line, result in recalled if line.style == style]
@@ -133,7 +141,7 @@ def main() -> None:
             wrong = (
                 not is_caught(line, result)
                 if line.type == "recalled"
-                else result.answer is not Answer.NONE
+                else is_flagged(result)
             )
             if wrong:
                 shown = result.matches[0].title[:70] if result.matches else ""
