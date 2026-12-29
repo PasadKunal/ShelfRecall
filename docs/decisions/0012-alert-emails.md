@@ -32,4 +32,6 @@ emails off.
 ## Limits
 
 - Gmail can put these emails in spam.
+- Gmail keeps a copy of each sent email, so deleting an account doesn't remove those. The
+  privacy page says so.
 - The job's log is public, so it prints totals and error types only.

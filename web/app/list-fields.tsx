@@ -16,8 +16,8 @@ export function ListFields({ name = "", alerts = false }: { name?: string; alert
       <label className="choice">
         <input type="checkbox" name="alerts" defaultChecked={alerts} />
         <span>
-          Email me about new recalls once that’s ready. We don’t send these emails yet, so come
-          back to look for new matches.
+          Email me when a daily check finds a new match. At most one email a day, and every email
+          has a link to stop them.
         </span>
       </label>
     </>

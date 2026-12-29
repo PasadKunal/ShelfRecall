@@ -46,7 +46,7 @@ owner, and skip the alert if the match has been seen or emails were turned off.
 
 ## Limits
 
-- No emails about recalls are sent yet, and the site says so next to the checkbox.
+- Emails about new matches came a day later, see [decision 12](0012-alert-emails.md).
 - The daily job checks every item against every recall. That is fine for a few dozen long
   lists. Beyond that it should only look at recalls that changed.
 - The job's log is public, so it prints totals and error types only.

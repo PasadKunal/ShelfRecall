@@ -23,8 +23,8 @@ export default function Page() {
         <li>Your email address, to sign you in.</li>
         <li>The list’s name, its items and the recalls that match them.</li>
         <li>
-          Whether you want emails about new recalls. We don’t send them yet, and won’t unless you
-          tick the box.
+          Whether you want emails about new matches. We only send them if you tick the box, and
+          every email has a link to stop them.
         </li>
         <li>One cookie that keeps you signed in for 30 days.</li>
       </ul>
@@ -43,8 +43,9 @@ export default function Page() {
       <h2>Who else handles it</h2>
       <p>
         We don’t sell or share your data, and there are no ads or trackers. The site runs on services
-        from Vercel, Render and Neon, and sign-in emails are sent through Gmail. Like most hosts, they
-        keep short technical logs of visits.
+        from Vercel, Render and Neon, which keep short technical logs of visits, like most hosts.
+        Emails are sent through Gmail. An alert email names the items it is about, and a copy stays in
+        our mailbox.
       </p>
       <p>
         ShelfRecall is a student project, so please don’t put private information such as people’s

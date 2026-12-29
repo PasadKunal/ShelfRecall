@@ -3,6 +3,9 @@
 Paste a list of items, or choose a spreadsheet, and find out whether any of them has
 been recalled. The file is read in your browser and never uploaded.
 
+You can also save a list. It is checked again every day, and you can get an email when
+something new matches.
+
 ShelfRecall is meant for places that handle donated or used goods, such as food
 pantries, thrift stores and daycares. They have no purchase records, so a
 manufacturer can't contact them about a recall.
