@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/list";
 import { longName } from "@/lib/sources";
 
 import { Checker } from "./checker";
+import { DataWarning } from "./data-warning";
 
 // Long enough for a sleeping API server to wake up.
 export const maxDuration = 120;
@@ -26,14 +27,17 @@ async function Freshness() {
   try {
     const sources = await getSources();
     return (
-      <ul>
-        {sources.map(({ source, recalls, last_updated }) => (
-          <li key={source}>
-            {recalls.toLocaleString("en-US")} notices from {longName(source)}. Last updated{" "}
-            {formatDate(last_updated)}.
-          </li>
-        ))}
-      </ul>
+      <>
+        <DataWarning sources={sources} />
+        <ul>
+          {sources.map(({ source, recalls, last_updated }) => (
+            <li key={source}>
+              {recalls.toLocaleString("en-US")} notices from {longName(source)}. Last updated{" "}
+              {formatDate(last_updated)}.
+            </li>
+          ))}
+        </ul>
+      </>
     );
   } catch {
     return <p>The recall data can’t be reached right now, so lists can’t be checked.</p>;

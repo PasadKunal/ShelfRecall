@@ -24,3 +24,10 @@ export function shortNames(sources: Named[]): string {
 /** The oldest update date is the honest one to show. */
 export const oldestUpdate = (sources: Named[]) =>
   sources.map((source) => source.last_updated).sort()[0];
+
+// The daily job can start many hours late, so one late day is normal. Two is not.
+const STALE_HOURS = 60;
+
+/** The sources that haven't been updated for more than two days. */
+export const staleSources = <T extends Named>(sources: T[], now = Date.now()): T[] =>
+  sources.filter(({ last_updated }) => now - Date.parse(last_updated) > STALE_HOURS * 3_600_000);

@@ -4,6 +4,8 @@ import type { Answer, CheckResponse, Match, Result } from "@/lib/api";
 import { formatDate } from "@/lib/list";
 import { oldestUpdate, shortNames } from "@/lib/sources";
 
+import { DataWarning } from "./data-warning";
+
 const ORDER: Answer[] = ["Likely match", "Check this", "Need more detail", "No match found"];
 
 const STYLE: Record<Answer, string> = {
@@ -100,6 +102,7 @@ export function Results({
         {count("Need more detail") > 0 && `${count("Need more detail")} unclear, `}
         {count("No match found")} not found
       </h2>
+      <DataWarning sources={sources} />
       <p className="notice">{notice}</p>
       {children}
       <ol>
