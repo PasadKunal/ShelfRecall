@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
+  ASKED,
   BY_STYLE,
   CAUGHT,
   CAUGHT_RANGE,
@@ -37,6 +38,8 @@ test("the accuracy page shows the recorded scores", () => {
     { hits: unrelated[0] + everyday[0], total: unrelated[1] + everyday[1] },
     UNRELATED_FLAGGED,
   );
+  assert.equal(row("Missed, but asked for more detail")[2], text(ASKED));
+  assert.equal(ASKED.total, CAUGHT.total - CAUGHT.hits);
   for (const { name, score } of BY_STYLE) assert.equal(row(name)[2], text(score));
 });
 

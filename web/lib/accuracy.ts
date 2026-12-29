@@ -2,11 +2,14 @@
 // eval/results.md, so update both together.
 export type Score = { hits: number; total: number };
 
-export const TESTED = "2026-12-27";
+export const TESTED = "2026-12-28";
 
 export const CAUGHT: Score = { hits: 79, total: 100 };
 export const CAUGHT_RANGE = [70, 86];
 export const CAUGHT_BEFORE = 67;
+
+// Of the missed ones, how many got "Need more detail" and not "No match found".
+export const ASKED: Score = { hits: 9, total: 21 };
 
 export const BY_STYLE: { label: string; name: string; score: Score }[] = [
   { label: "With a model number", name: "With a model number", score: { hits: 13, total: 14 } },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
+  ASKED,
   BY_STYLE,
   CAUGHT,
   CAUGHT_BEFORE,
@@ -44,8 +45,9 @@ export default function AccuracyPage() {
       <h1>It finds about four in five recalled products</h1>
       <p className="intro">
         We typed in {CAUGHT.total} household products that really were recalled. ShelfRecall showed the right
-        notice for {CAUGHT.hits} and missed {missed}. So “No match found” never means a product is
-        safe.
+        notice for {CAUGHT.hits} and missed {missed}. For {ASKED.hits} of those it said “Need more
+        detail”, and for the other {ASKED.total - ASKED.hits} “No match found”. So “No match found”
+        never means a product is safe.
       </p>
 
       <figure>

@@ -4,9 +4,9 @@ Ranges in brackets show where the true rate plausibly falls (95% interval).
 The lines were written by the project, not by real users. See
 [how they were written](README.md#how-the-lines-were-written).
 
-## Current scores, December 27, 2026
+## Current scores, December 28, 2026
 
-Commit `8940ceb`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
+Commit `211a0fa`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
 together.
 
 | Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) | Car seats (NHTSA) |
@@ -16,6 +16,7 @@ together.
 | False flags, similar products | 19 of 100 (13% to 28%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
 | False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set | not in this set |
 | False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) | 0 of 15 (0% to 20%) |
+| Missed, but asked for more detail | 9 of 21 | 2 of 7 | 3 of 5 | 0 of 3 |
 
 | Tuning half | Household goods | FDA | USDA | Car seats |
 | --- | --- | --- | --- | --- |
@@ -23,6 +24,7 @@ together.
 | False flags, similar products | 17 of 100 | 2 of 40 | 4 of 40 | 5 of 30 |
 | False flags, unrelated items | 2 of 50 | not in this set | not in this set | not in this set |
 | False flags, everyday items | 2 of 94 | 0 of 40 | 2 of 40 | 0 of 15 |
+| Missed, but asked for more detail | 21 of 28 | 4 of 9 | 0 of 2 | 0 of 4 |
 
 Household goods in the final half by how the line was typed:
 
@@ -45,6 +47,21 @@ the model plainly. A few brands make most car seats, so the same brands appear i
 halves. By style, the final half caught 21 of 21 with a brand, 1 of 2 with a typo and
 5 of 7 without a brand. Every line was written by the project, with the notices at
 hand.
+
+### "Need more detail"
+
+Added on December 28, 2026. A line such as "white dishwasher" used to get "No match
+found" with a small hint, although it could be any of dozens of recalled products. It now
+gets its own answer. This doesn't find anything new: such a line still counts as missed,
+and the catch rate and false flags are the same as before.
+
+What it changes is how many misses look like an all-clear. In the household final half
+that went from 21 to 12. The tuning half did better, 28 to 7, partly because more of its
+misses have no brand.
+
+It can also ask when a brand was typed, if we don't know the brand and its name is made
+of ordinary words, such as Dove. In the household tuning half that happened for 10 of 100
+similar products.
 
 ### Names that looked like model numbers
 
