@@ -25,17 +25,20 @@ export function ConfirmButton({
     <div className="confirm" role="group" aria-label={question}>
       <p>{question}</p>
       <div className="actions">
+        {/* First and focused, so pressing Enter twice keeps it. */}
+        <button type="button" autoFocus disabled={pending} onClick={() => setAsking(false)}>
+          Keep it
+        </button>
         <button
           type="button"
           className="danger"
-          autoFocus
           disabled={pending}
-          onClick={() => start(action)}
+          onClick={(event) => {
+            // The second half of a double-click on the first button isn't an answer.
+            if (event.detail < 2) start(action);
+          }}
         >
           {pending ? "Deleting…" : children}
-        </button>
-        <button type="button" className="quiet" onClick={() => setAsking(false)}>
-          Keep it
         </button>
       </div>
     </div>
