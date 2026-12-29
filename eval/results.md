@@ -6,31 +6,31 @@ The lines were written by the project, not by real users. See
 
 ## Current scores, December 28, 2026
 
-Commit `211a0fa`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
+Commit `377d01e`: 10,144 CPSC, 1,049 FDA, 333 USDA and 253 NHTSA notices, all searched
 together.
 
 | Final half | Household goods (CPSC) | Food, medicine, cosmetics (FDA) | Meat, poultry, eggs (USDA) | Car seats (NHTSA) |
 | --- | --- | --- | --- | --- |
-| Catch rate | 79 of 100 (70% to 86%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) | 27 of 30 (74% to 97%) |
-| Precision of "Likely match" | 13 of 14 (69% to 99%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
+| Catch rate | 80 of 100 (71% to 87%) | 33 of 40 (68% to 91%) | 35 of 40 (74% to 95%) | 27 of 30 (74% to 97%) |
+| Precision of "Likely match" | 14 of 14 (78% to 100%) | 2 of 2 | 1 of 1 | 7 of 7 (65% to 100%) |
 | False flags, similar products | 19 of 100 (13% to 28%) | 4 of 40 (4% to 23%) | 11 of 40 (16% to 43%) | 3 of 30 (3% to 26%) |
 | False flags, unrelated items | 0 of 50 (0% to 7%) | not in this set | not in this set | not in this set |
 | False flags, everyday items | 0 of 94 (0% to 4%) | 0 of 40 (0% to 9%) | 4 of 40 (4% to 23%) | 0 of 15 (0% to 20%) |
-| Missed, but asked for more detail | 9 of 21 | 2 of 7 | 3 of 5 | 0 of 3 |
+| Missed, but asked for more detail | 9 of 20 | 2 of 7 | 3 of 5 | 0 of 3 |
 
 | Tuning half | Household goods | FDA | USDA | Car seats |
 | --- | --- | --- | --- | --- |
-| Catch rate | 72 of 100 | 31 of 40 | 38 of 40 | 26 of 30 |
+| Catch rate | 77 of 100 | 31 of 40 | 39 of 40 | 27 of 30 |
 | False flags, similar products | 17 of 100 | 2 of 40 | 4 of 40 | 5 of 30 |
 | False flags, unrelated items | 2 of 50 | not in this set | not in this set | not in this set |
 | False flags, everyday items | 2 of 94 | 0 of 40 | 2 of 40 | 0 of 15 |
-| Missed, but asked for more detail | 21 of 28 | 4 of 9 | 0 of 2 | 0 of 4 |
+| Missed, but asked for more detail | 19 of 23 | 5 of 9 | 0 of 1 | 0 of 3 |
 
 Household goods in the final half by how the line was typed:
 
 | Style | Final half |
 | --- | --- |
-| With a model number | 13 of 14 |
+| With a model number | 14 of 14 |
 | Brand and product | 47 of 52 |
 | Brand with a typo | 11 of 13 |
 | No brand | 8 of 21 |
@@ -48,6 +48,36 @@ halves. By style, the final half caught 21 of 21 with a brand, 1 of 2 with a typ
 5 of 7 without a brand. Every line was written by the project, with the notices at
 hand.
 
+### Known brands and typos
+
+Added on December 28, 2026, in `39a39e1` and `377d01e`. We grouped the misses in the
+tuning half by cause and fixed three:
+
+- A brand named only in the notice's text, as in "sold under the Betty Blue brand name".
+- A typo in an ordinary word, such as "batery".
+- "Childrens place" typed for The Children's Place.
+
+| Catches | Tuning before | Tuning after | Final before | Final after |
+| --- | --- | --- | --- | --- |
+| Household goods | 72 | 77 | 79 | 80 |
+| FDA | 31 | 31 | 33 | 33 |
+| USDA | 38 | 39 | 35 | 35 |
+| Car seats | 26 | 27 | 27 | 27 |
+
+No set has more false flags than before. But the gain on the final half is one catch, not
+seven. The fixes were made for misses we had read, so the tuning half flatters them. In
+the USDA final half one line was gained and another lost. We didn't read either.
+
+The final half has now been scored many times. New final lines are the next step.
+
+### Meaning search didn't earn its place
+
+We tried comparing meanings with small language models (potion-base-8M and
+bge-small-en-v1.5), on the tuning half only. The right notice was in the top 5 for 13 of
+the 28 household misses. But ordinary items scored as high as recalled ones, so a score
+couldn't tell them apart. Comparing only notices of the same brand would have caught about
+3 more items and wrongly flagged about 7, such as "granola bars". It was left out.
+
 ### "Need more detail"
 
 Added on December 28, 2026. A line such as "white dishwasher" used to get "No match
@@ -56,7 +86,7 @@ gets its own answer. This doesn't find anything new: such a line still counts as
 and the catch rate and false flags are the same as before.
 
 What it changes is how many misses look like an all-clear. In the household final half
-that went from 21 to 12. The tuning half did better, 28 to 7, partly because more of its
+that went from 21 to 12 when it was added. The tuning half did better, 28 to 7, partly because more of its
 misses have no brand.
 
 It can also ask when a brand was typed, if we don't know the brand and its name is made

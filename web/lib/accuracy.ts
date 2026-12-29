@@ -4,21 +4,21 @@ export type Score = { hits: number; total: number };
 
 export const TESTED = "2026-12-28";
 
-export const CAUGHT: Score = { hits: 79, total: 100 };
-export const CAUGHT_RANGE = [70, 86];
+export const CAUGHT: Score = { hits: 80, total: 100 };
+export const CAUGHT_RANGE = [71, 87];
 export const CAUGHT_BEFORE = 67;
 
 // Of the missed ones, how many got "Need more detail" and not "No match found".
-export const ASKED: Score = { hits: 9, total: 21 };
+export const ASKED: Score = { hits: 9, total: 20 };
 
 export const BY_STYLE: { label: string; name: string; score: Score }[] = [
-  { label: "With a model number", name: "With a model number", score: { hits: 13, total: 14 } },
+  { label: "With a model number", name: "With a model number", score: { hits: 14, total: 14 } },
   { label: "Brand and product", name: "Brand and product", score: { hits: 47, total: 52 } },
   { label: "Misspelled brand", name: "Brand with a typo", score: { hits: 11, total: 13 } },
   { label: "No brand", name: "No brand", score: { hits: 8, total: 21 } },
 ];
 
-export const LIKELY_RIGHT: Score = { hits: 13, total: 14 };
+export const LIKELY_RIGHT: Score = { hits: 14, total: 14 };
 export const SIMILAR_FLAGGED: Score = { hits: 19, total: 100 };
 // 50 unrelated items and 94 everyday items.
 export const UNRELATED_FLAGGED: Score = { hits: 0, total: 144 };
