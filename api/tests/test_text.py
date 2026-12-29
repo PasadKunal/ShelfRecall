@@ -1,6 +1,6 @@
 import pytest
 
-from shelfrecall_api.text import barcodes, is_typo, model_codes, stem
+from shelfrecall_api.text import barcodes, is_typo, model_codes, other_names, stem
 
 
 @pytest.mark.parametrize(
@@ -43,3 +43,10 @@ def test_barcodes():
 )
 def test_stem(word, expected):
     assert stem(word) == expected
+
+
+def test_other_names_for_the_same_thing():
+    assert "rc" in other_names(["remote", "controlled", "car"])["remote"]
+    assert "remote control" in other_names(["rc", "car"])["rc"]
+    assert "minifridge" in other_names(["mini", "fridge"])["mini"]
+    assert "lawn mower" in other_names(["lawnmower"])["lawnmower"]

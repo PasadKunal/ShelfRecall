@@ -7,20 +7,40 @@ _UNITS = re.compile(
     r"piece|pieces|t|m|mo|months?|yrs?|years?|st|nd|rd|th|x\d+|in\d+)"
 )
 
-_SAME_THING = {
-    "couch": "sofa",
-    "bicycle": "bike",
-    "refrigerator": "fridge",
-    "television": "tv",
-    "pjs": "pajama",
-    "pyjama": "pajama",
-    "sleepwear": "pajama",
-    "pushchair": "stroller",
-    "buggy": "stroller",
-    "barbecue": "grill",
-    "bbq": "grill",
-    "loave": "loaf",
+# Different names for the same product. The first one stands for the group.
+SAME_THING = [
+    ("sofa", "couch"),
+    ("bike", "bicycle"),
+    ("ebike", "electric bike", "electric bicycle"),
+    ("trike", "tricycle"),
+    ("fridge", "refrigerator"),
+    ("tv", "television"),
+    ("pajama", "pjs", "pyjama", "sleepwear"),
+    ("stroller", "pushchair", "buggy"),
+    ("grill", "barbecue", "bbq"),
+    ("jean", "denim"),
+    ("hoodie", "hooded sweatshirt"),
+    ("robe", "bathrobe"),
+    ("playpen", "play yard"),
+    ("rc", "remote control", "remote controlled", "radio control", "radio controlled"),
+    ("atv", "all terrain vehicle", "four wheeler"),
+    ("utv", "side by side", "recreational off highway vehicle"),
+    ("hoverboard", "self balancing scooter"),
+    ("juicer", "juice extractor"),
+    ("stove", "range"),
+    ("dresser", "chest of drawers"),
+    ("power strip", "surge protector"),
+    ("headphone", "earphone"),
+    ("cellphone", "mobile phone", "smartphone"),
+]
+_ONE_WORD = {
+    other: first
+    for first, *others in SAME_THING
+    for other in others
+    if " " not in first + other
 }
+# Plurals that change more than the ending.
+_ONE_WORD |= {"loave": "loaf", "scarve": "scarf", "knive": "knife", "shelve": "shelf"}
 
 
 def words(text: str) -> list[str]:
@@ -36,7 +56,32 @@ def stem(word: str) -> str:
         word = word[:-2]
     elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
         word = word[:-1]
-    return _SAME_THING.get(word, word)
+    return _ONE_WORD.get(word, word)
+
+
+def other_names(tokens: list[str]) -> dict[str, set[str]]:
+    """For each typed word, what a notice might say instead.
+
+    "Rc" could be "remote control", and "mini" in "mini fridge" could be "minifridge".
+    """
+    names: dict[str, set[str]] = {}
+    stems = [stem(token) for token in tokens]
+    for group in SAME_THING:
+        for phrase in group:
+            wanted = [stem(word) for word in phrase.split()]
+            for start in range(len(stems) - len(wanted) + 1):
+                if stems[start : start + len(wanted)] == wanted:
+                    for token in tokens[start : start + len(wanted)]:
+                        names.setdefault(token, set()).update(set(group) - {phrase})
+    for a, b in zip(tokens, tokens[1:], strict=False):
+        if a.isalpha() and b.isalpha() and len(a) > 2 and len(b) > 2:
+            names.setdefault(a, set()).add(a + b)
+            names.setdefault(b, set()).add(a + b)
+    for token in tokens:
+        if token.isalpha():
+            for cut in range(3, len(token) - 2):
+                names.setdefault(token, set()).add(f"{token[:cut]} {token[cut:]}")
+    return names
 
 
 def barcodes(text: str) -> list[str]:

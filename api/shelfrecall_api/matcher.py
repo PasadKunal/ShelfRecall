@@ -3,7 +3,7 @@
 The rules, in order:
   same barcode                          -> likely match
   same model, and same brand or product -> likely match
-  same brand and a similar description  -> check this
+  same brand and a similar description  -> check this, if it's the same kind of item
   three product words and a close fit   -> check this, if it fits few notices
   too vague to say                      -> need more detail
   anything else                         -> no match found
@@ -19,13 +19,15 @@ from functools import lru_cache
 
 import psycopg
 
-from .text import barcodes, code_parts, is_typo, model_codes, stem, words
+from .text import barcodes, code_parts, is_typo, model_codes, other_names, stem, words
 
 MAX_MATCHES = 5
 
 # How much of the typed line a notice has to cover, from 0 to 1.
 FIT_WITH_BRAND = 0.6
 FIT_WITHOUT_BRAND = 0.75
+# A closer fit than this is shown even if the notice never names the main word.
+CLOSE_FIT = 0.8
 # "Oil painting" shares two words with a lighter fluid recall. Three is evidence.
 WORDS_WITHOUT_BRAND = 3
 WORDS_FOR_DESCRIBED_BRAND = 2
@@ -62,6 +64,10 @@ _DESCRIBING = {
 _CAR_SEAT_WORDS = {
     stem(word) for word in "car seat booster convertible base cover carrier travel".split()
 }
+
+
+# What follows these isn't the item itself: "stroller with cup holder".
+_JOINING = {"with", "for", "in", "on", "from", "by", "w"}
 
 
 class Answer(StrEnum):
@@ -104,6 +110,8 @@ class _Line:
     code_parts: list[str]
     # Brand in the index -> the words the person typed for it.
     brands: dict[str, tuple[str, ...]]
+    # Typed word -> what a notice might say instead, such as "remote control" for "rc".
+    other_names: dict[str, set[str]]
 
 
 def _read_line(connection: psycopg.Connection, item: str) -> _Line:
@@ -169,7 +177,18 @@ def _read_line(connection: psycopg.Connection, item: str) -> _Line:
     # "Safety 1st" and "4moms" look like model numbers but are names.
     names = {"".join(typed).upper() for typed in brands.values()}
     models = model_codes(item) - names
-    return _Line(tokens, common, barcodes(item), models, code_parts(item), brands)
+    others = other_names(tokens)
+    parts = {word for names in others.values() for name in names for word in name.split()}
+    rows = connection.execute(
+        "SELECT word FROM common_words WHERE word = ANY(%s)", (list(parts),)
+    )
+    real = {word for (word,) in rows}
+    others = {
+        token: kept
+        for token, names in others.items()
+        if (kept := {name for name in names if real.issuperset(name.split())})
+    }
+    return _Line(tokens, common, barcodes(item), models, code_parts(item), brands, others)
 
 
 def _fits(connection: psycopg.Connection, line: _Line) -> dict[int, float]:
@@ -187,25 +206,40 @@ def _fits(connection: psycopg.Connection, line: _Line) -> dict[int, float]:
             text = re.sub(rf"\b{re.escape(typed[0])}\b", brand, text)
     rows = connection.execute(
         """
-        WITH typed AS (
+        WITH other AS (
+            -- Every typed word, and what a notice might call it instead.
+            SELECT word, phraseto_tsquery('english', name) AS name
+            FROM unnest(%(others)s::text[], %(names)s::text[]) AS o (typed, name),
+                 unnest(tsvector_to_array(to_tsvector('english', typed))) AS word
+        ), typed AS (
             SELECT word, word = ANY(tsvector_to_array(to_tsvector('english', %(codes)s)))
                          AS optional,
                    ln((SELECT count(*) + 1.0 FROM recall_words)
-                            / (coalesce(notices, 0) + 1)) AS weight
-            FROM unnest(tsvector_to_array(to_tsvector('english', %(text)s))) AS word
+                            / (coalesce(notices, 0) + 1)) AS weight,
+                   (SELECT string_agg(name::text, ' | ') FROM (
+                        SELECT quote_literal(t.word) AS name
+                        UNION SELECT '(' || o.name::text || ')' FROM other o
+                        WHERE o.word = t.word AND numnode(o.name) > 0) AS names) AS names
+            FROM unnest(tsvector_to_array(to_tsvector('english', %(text)s))) AS t (word)
             LEFT JOIN word_counts USING (word)
             WHERE word !~ '^[0-9]{1,2}$'
         )
         SELECT n.recall_id,
-               sum(weight * CASE WHEN n.words @@ (quote_literal(word) || ':A')::tsquery
-                            THEN 1 ELSE 0.5 END)
+               sum(weight * CASE WHEN n.words @@ in_name THEN 1 ELSE 0.5 END)
                / ((SELECT coalesce(sum(weight), 0) FROM typed WHERE NOT optional)
                   + coalesce(sum(weight) FILTER (WHERE optional), 0))
-        FROM typed JOIN recall_words n ON n.words @@ quote_literal(word)::tsquery
+        FROM (SELECT *, regexp_replace(names, '''(?=[ )]|$)', ''':A', 'g')::tsquery AS in_name
+              FROM typed) AS typed
+        JOIN recall_words n ON n.words @@ names::tsquery
         GROUP BY n.recall_id
         HAVING count(*) >= 2
         """,
-        {"text": text, "codes": " ".join(line.code_parts)},
+        {
+            "text": text,
+            "codes": " ".join(line.code_parts),
+            "others": [word for word, names in line.other_names.items() for _ in names],
+            "names": [name for names in line.other_names.values() for name in names],
+        },
     )
     return {recall_id: float(fit) for recall_id, fit in rows}
 
@@ -242,7 +276,14 @@ def _candidates(
 # remembered. The text itself is the key, so an updated notice is read again.
 @lru_cache(maxsize=4096)
 def _notice_words(notice: str) -> frozenset[str]:
-    return frozenset(stem(word) for word in words(notice))
+    """Its words, and its neighbouring words as one, so "mini fridge" is a "minifridge"."""
+    found = [stem(word) for word in words(notice)]
+    joined = {
+        "".join(found[start : start + size])
+        for size in (2, 3)
+        for start in range(len(found) - size + 1)
+    }
+    return frozenset(joined.union(found))
 
 
 @lru_cache(maxsize=1024)
@@ -284,6 +325,34 @@ def _described_brands(line: _Line, description: str) -> dict[str, tuple[str, ...
     return {name: typed for name, typed in (pairs | single).items() if name in named}
 
 
+def _main_word(line: _Line) -> str:
+    """The word that says what the item is: "bell" in "schwinn bike bell 2 inch"."""
+    typed_as_brand = {word for typed in line.brands.values() for word in typed}
+    main = ""
+    for before, word in zip(["", *line.tokens], line.tokens, strict=False):
+        if main and word in _JOINING:
+            break
+        if (
+            word.isalpha()
+            and not before.isdigit()  # "30 amp" is a size.
+            and word in line.common
+            and word not in typed_as_brand
+            and stem(word) not in _DESCRIBING | _CAR_SEAT_WORDS
+        ):
+            main = word
+    return main
+
+
+def _is_about(notice_words: frozenset[str], main: str) -> bool:
+    """Whether the notice has the word, or a close form such as "heating" for "heater"."""
+    if stem(main) in notice_words:
+        return True
+    root = re.sub(r"(er|or|ing|s)$", "", stem(main))
+    return len(root) >= 4 and any(
+        root + ending in notice_words for ending in ("", "er", "or", "ing", "e")
+    )
+
+
 def _is_distinctive(code: str) -> bool:
     """"255" could be anything. "ZL2672112" could not."""
     return len(code) >= 5 or (len(code) >= 4 and not code.isdigit())
@@ -305,8 +374,13 @@ def _score(
 
     notice_words = _notice_words(f"{title} {products}")
     typed_words = {stem(word) for word in line.tokens}
+    same_words = {
+        stem(word)
+        for word, names in line.other_names.items()
+        if any("".join(map(stem, name.split())) in notice_words for name in names)
+    }
     brand_words = {stem(word) for brand in brands for word in known[brand]}
-    product_words = (typed_words & notice_words) - brand_words - _DESCRIBING
+    product_words = (typed_words & notice_words | same_words) - brand_words - _DESCRIBING
 
     same_model = line.models & set(models)
     if brands and line.models and not same_model:
@@ -341,11 +415,19 @@ def _score(
         return None
     # A rare brand name can cover most of the line by itself, so a product word
     # has to agree too.
+    main = _main_word(line)
     if brands:
         # A brand that is only mentioned in the text is weaker evidence.
         needed = WORDS_FOR_DESCRIBED_BRAND if described else 1
         similar = len(product_words) >= needed and fit >= FIT_WITH_BRAND
+        if similar and fit < CLOSE_FIT and main and stem(main) not in same_words:
+            similar = _is_about(notice_words | _notice_words(description), main)
     else:
+        if source == "cpsc" and len(product_words) >= 2 and main:
+            # One word may come from the text, if the notice is about the main word.
+            # Food notices are too alike for this.
+            if stem(main) in same_words or _is_about(notice_words, main):
+                product_words |= (typed_words & _notice_words(description)) - _DESCRIBING
         similar = len(product_words) >= WORDS_WITHOUT_BRAND and fit >= FIT_WITHOUT_BRAND
         if source == "nhtsa" and not product_words - _CAR_SEAT_WORDS:
             similar = False

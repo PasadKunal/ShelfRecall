@@ -177,3 +177,45 @@ def test_a_brand_named_only_in_the_text_counts(connection):
 def test_capitals_alone_do_not_make_a_brand(connection):
     described(connection, "The jackets have a Plum Tree print.")
     assert check_item(connection, "plum tree hooded jacket").answer is not Answer.CHECK
+
+
+def named(connection, title, text="", brands=("quorvo",)):
+    add_recall(connection, "T-9", title, title, brands, text=text)
+    ordinary = """juice extractor juicer mini fridge minifridge bike bicycle bell
+        flashing glowing gloves box"""
+    for word in ordinary.split():
+        connection.execute("INSERT INTO common_words VALUES (%s) ON CONFLICT DO NOTHING", (word,))
+    index_words(connection)
+    connection.execute(
+        """
+        UPDATE recall_words SET words = words || to_tsvector('english', description)
+        FROM recalls WHERE id = recall_id AND recall_number = 'T-9'
+        """
+    )
+
+
+@pytest.mark.parametrize(
+    ("title", "item"),
+    [
+        ("Quorvo Juice Extractors", "quorvo juicer"),
+        ("Quorvo Minifridges", "quorvo mini fridge"),
+        ("Quorvo Mini Fridge", "quorvo minifridge"),
+    ],
+)
+def test_other_names_for_a_product_are_found(connection, title, item):
+    named(connection, title)
+    assert check_item(connection, item).matches[0].recall_number == "T-9"
+
+
+def test_the_notice_has_to_be_about_the_main_word(connection):
+    named(connection, "Quorvo Bicycles")
+    assert check_item(connection, "quorvo bike").answer == Answer.CHECK
+    assert check_item(connection, "quorvo bike with bell").answer == Answer.CHECK
+    assert check_item(connection, "quorvo bike bell").answer == Answer.NONE
+
+
+def test_without_a_brand_one_word_can_come_from_the_text(connection):
+    named(connection, "Glowing Gloves", "Gloves with flashing lights in a box.", brands=())
+    assert check_item(connection, "flashing glowing gloves").answer == Answer.CHECK
+    # The notice mentions a box, but it isn't about one.
+    assert check_item(connection, "flashing glowing box").answer != Answer.CHECK
