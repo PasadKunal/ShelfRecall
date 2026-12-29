@@ -2,9 +2,11 @@
 
 Usage: python eval/score.py tuning [--set usda] [--misses]
        python eval/score.py final [--set usda]
+       python eval/score.py final2
 
 The sets are household goods (cpsc, the default), meat, poultry and eggs (usda),
-other food, medicine and cosmetics (fda), and child car seats (nhtsa).
+other food, medicine and cosmetics (fda), and child car seats (nhtsa). final2 is the
+newer final test, for household goods only.
 
 Needs the api package installed and the local database loaded.
 """
@@ -25,6 +27,7 @@ FOLDER = Path(__file__).parent
 LINES = FOLDER / "lines.csv"
 # Added later, see results.md. None of these is a recalled product.
 EVERYDAY = FOLDER / "everyday.csv"
+FINAL2 = FOLDER / "final2.csv"
 
 
 @dataclass(frozen=True)
@@ -105,12 +108,15 @@ def measure(scored: list[tuple[Line, Result]]) -> dict[str, Rate]:
     return rates
 
 
-def read_lines(name: str = "cpsc") -> list[Line]:
-    path = LINES if name == "cpsc" else FOLDER / f"{name}.csv"
+def read_file(path: Path) -> list[Line]:
     with path.open(encoding="utf-8", newline="") as file:
-        lines = [Line(**row) for row in csv.DictReader(file)]
+        return [Line(**row) for row in csv.DictReader(file)]
+
+
+def read_lines(name: str = "cpsc") -> list[Line]:
     if name != "cpsc":
-        return lines
+        return read_file(FOLDER / f"{name}.csv")
+    lines = read_file(LINES) + read_file(FINAL2)
     with EVERYDAY.open(encoding="utf-8", newline="") as file:
         for number, row in enumerate(csv.DictReader(file), start=1):
             lines.append(Line(f"E{number:03}", row["half"], "everyday", "", row["text"], ""))
@@ -119,12 +125,14 @@ def read_lines(name: str = "cpsc") -> list[Line]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("half", choices=["tuning", "final"])
+    parser.add_argument("half", choices=["tuning", "final", "final2"])
     parser.add_argument("--misses", action="store_true", help="show wrong answers")
     parser.add_argument("--set", choices=["cpsc", "usda", "fda", "nhtsa"], default="cpsc")
     args = parser.parse_args()
-    if args.misses and args.half == "final":
-        parser.error("Looking at misses in the final half would spoil it.")
+    if args.misses and args.half != "tuning":
+        parser.error("Looking at misses in a final test would spoil it.")
+    if args.half == "final2" and args.set != "cpsc":
+        parser.error("final2 only has household goods.")
 
     lines = [line for line in read_lines(args.set) if line.half == args.half]
     url = os.environ.get("DATABASE_URL") or LOCAL_DATABASE

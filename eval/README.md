@@ -97,14 +97,34 @@ recalls were picked at random from those since 2005 and committed before scoring
 are too few brands to keep each one in a single half. Two similar seats turned out to be
 recalled and were replaced. Score them with `python eval/score.py tuning --set nhtsa`.
 
+## The new final test
+
+Added on December 28, 2026. The household final half had been scored many times, so it was
+no longer a fair test. `final2.csv` has 300 new lines: 100 recalled products, 100 similar
+ones and 100 unrelated items. It only covers household goods, the set used the most.
+
+- `pick_new_final.py` picked the recalls at random from those not in `picks.csv`, with the
+  same mix of years, and gave each a style. The picks are in `final2_picks.csv`.
+- 13 products meant to have a model number don't have one printed, so those lines use brand
+  and product. One product meant to have a brand has none.
+- The similar products were searched in all CPSC notices, and 16 that were or might be
+  recalled were replaced.
+- No line repeats one from an earlier test, but some brands appear in both.
+- The lines were committed before the matcher was run on any of them.
+- **The writer had the notices at hand and knew how the matcher works.** That can make a
+  line easier without meaning to. Lines from real people would still be better.
+
+Score it with `python eval/score.py final2`. It follows the rules of a final half: only
+totals, and a change made because of its result has to be explained in the results.
+
 ## Files
 
 - `pick_recalls.py` chose the recalls, recorded in `picks.csv`.
 - `lines.csv` holds the 500 lines. `recall_number` is the right notice, and is
   empty when the product wasn't recalled.
-- `everyday.csv`, `usda.csv`, `fda.csv` and `nhtsa.csv` hold the items described above.
+- `everyday.csv`, `usda.csv`, `fda.csv`, `nhtsa.csv` and `final2.csv` hold the items described above.
 - `score.py` prints the scores: `python eval/score.py tuning --misses`. It won't
-  list misses for the final half.
+  list misses for a final test.
 
 ## Order of work
 

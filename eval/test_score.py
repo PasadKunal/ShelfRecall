@@ -3,7 +3,7 @@ from collections import Counter
 from datetime import date
 
 import pytest
-from score import LINES, Line, Rate, measure
+from score import FINAL2, FOLDER, LINES, Line, Rate, measure, read_file
 from shelfrecall_api.matcher import Answer, Match, Result
 
 
@@ -40,8 +40,7 @@ def test_interval():
 
 
 def test_the_test_set_is_complete():
-    with LINES.open(encoding="utf-8", newline="") as file:
-        lines = [Line(**row) for row in csv.DictReader(file)]
+    lines = read_file(LINES)
     counts = Counter((line.half, line.type) for line in lines)
     for half in ("tuning", "final"):
         assert counts[half, "recalled"] == 100
@@ -49,3 +48,27 @@ def test_the_test_set_is_complete():
         assert counts[half, "unrelated"] == 50
     assert len({line.text for line in lines}) == 500
     assert all(bool(line.recall_number) == (line.type == "recalled") for line in lines)
+
+
+def test_the_new_final_test_is_complete_and_new():
+    lines = read_file(FINAL2)
+    assert Counter(line.type for line in lines) == {
+        "recalled": 100,
+        "similar": 100,
+        "unrelated": 100,
+    }
+    assert {line.half for line in lines} == {"final2"}
+    assert all(bool(line.recall_number) == (line.type == "recalled") for line in lines)
+
+    with (FOLDER / "final2_picks.csv").open(encoding="utf-8-sig", newline="") as file:
+        picks = {f"{row['id']}-R": row["recall_number"] for row in csv.DictReader(file)}
+    assert picks == {line.id: line.recall_number for line in lines if line.recall_number}
+
+    # Nothing is reused from an earlier test.
+    earlier: set[str] = set()
+    for name in ("lines", "everyday", "usda", "fda", "nhtsa"):
+        with (FOLDER / f"{name}.csv").open(encoding="utf-8", newline="") as file:
+            earlier |= {row["text"].lower() for row in csv.DictReader(file)}
+    texts = {line.text.lower() for line in lines}
+    assert len(texts) == 300
+    assert not texts & earlier
