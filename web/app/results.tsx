@@ -4,17 +4,19 @@ import type { Answer, CheckResponse, Match, Result } from "@/lib/api";
 import { formatDate } from "@/lib/list";
 import { oldestUpdate, shortNames } from "@/lib/sources";
 
-const ORDER: Answer[] = ["Likely match", "Check this", "No match found"];
+const ORDER: Answer[] = ["Likely match", "Check this", "Need more detail", "No match found"];
 
 const STYLE: Record<Answer, string> = {
   "Likely match": "likely",
   "Check this": "check",
+  "Need more detail": "detail",
   "No match found": "none",
 };
 
 const ADVICE: Record<Answer, string> = {
   "Likely match": "Stop using it and read the official notice.",
   "Check this": "It could be one of these. Compare the label with the official notice.",
+  "Need more detail": "",
   "No match found": "",
 };
 
@@ -42,7 +44,7 @@ function ResultRow({ result, searched }: { result: Result; searched: string }) {
         <p>
           {result.answer === "No match found"
             ? `Nothing found in ${searched}. ${result.note}`
-            : ADVICE[result.answer]}
+            : ADVICE[result.answer] || result.note}
         </p>
         {first && (
           <ul className="matches">
@@ -95,6 +97,7 @@ export function Results({
     <section className="results" aria-labelledby="results-heading" aria-busy={stale}>
       <h2 id="results-heading" ref={headingRef} tabIndex={-1}>
         {count("Likely match")} likely, {count("Check this")} to check,{" "}
+        {count("Need more detail") > 0 && `${count("Need more detail")} unclear, `}
         {count("No match found")} not found
       </h2>
       <p className="notice">{notice}</p>

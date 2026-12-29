@@ -12,6 +12,7 @@ export type ListSummary = {
   items: number;
   likely: number;
   matched: number;
+  unclear: number;
   new: number;
 };
 

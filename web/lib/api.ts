@@ -2,7 +2,7 @@ import "server-only";
 
 import { inGroups, ITEMS_PER_REQUEST } from "@/lib/list";
 
-export type Answer = "Likely match" | "Check this" | "No match found";
+export type Answer = "Likely match" | "Check this" | "Need more detail" | "No match found";
 
 export type Match = {
   answer: Answer;

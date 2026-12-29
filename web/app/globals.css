@@ -300,6 +300,10 @@ h2 {
   color: var(--on-check);
 }
 
+.tag.detail {
+  border: 2px dashed var(--ink);
+}
+
 .tag.none {
   border-color: var(--soft);
   font-weight: 400;

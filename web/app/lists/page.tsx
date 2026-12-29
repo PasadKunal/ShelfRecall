@@ -21,7 +21,8 @@ function SavedListRow({ list }: { list: ListSummary }) {
       </h2>
       <p>
         {list.new > 0 && <strong className="new">{list.new} new. </strong>}
-        {list.likely} likely, {list.matched - list.likely} to check, out of{" "}
+        {list.likely} likely, {list.matched - list.likely} to check
+        {list.unclear > 0 && `, ${list.unclear} unclear`}, out of{" "}
         {list.items.toLocaleString("en-US")} {list.items === 1 ? "item" : "items"}
       </p>
       <p className="meta">Last checked {formatDate(list.checked_at)}</p>
