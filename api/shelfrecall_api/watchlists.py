@@ -192,6 +192,17 @@ def delete_list(connection: psycopg.Connection, user_id: UUID, list_id: UUID) ->
     return bool(deleted.rowcount)
 
 
+def stop_alerts(connection: psycopg.Connection, stop_token: UUID) -> bool:
+    """Turn emails off for all of one person's lists. Returns False for a wrong token."""
+    user = connection.execute(
+        "SELECT id FROM users WHERE stop_token = %s", (stop_token,)
+    ).fetchone()
+    if user is None:
+        return False
+    connection.execute("UPDATE watchlists SET alerts = false WHERE user_id = %s", user)
+    return True
+
+
 def mark_seen(
     connection: psycopg.Connection, user_id: UUID, list_id: UUID, match_ids: list[int]
 ) -> None:

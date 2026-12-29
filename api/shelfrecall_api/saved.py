@@ -59,6 +59,10 @@ class TokenBody(BaseModel):
     token: Token
 
 
+class StopRequest(BaseModel):
+    token: UUID
+
+
 class ListRequest(BaseModel):
     name: Name
     items: list[SavedText] = Field(min_length=1, max_length=MAX_SAVED_ITEMS)
@@ -177,6 +181,13 @@ def get_account(user: SignedIn, connection: Connection) -> Account:
 @router.delete("/account", status_code=204)
 def delete_account(user: SignedIn, connection: Connection) -> None:
     accounts.delete_user(connection, user.id, user.email)
+
+
+@router.post("/stop-alerts", status_code=204)
+def stop_alerts(body: StopRequest, connection: Connection) -> None:
+    """From the link in an alert email. It works without signing in."""
+    if not watchlists.stop_alerts(connection, body.token):
+        raise HTTPException(404, "No such link.")
 
 
 @router.post("/lists", status_code=201, dependencies=[Depends(limit_saves)])
