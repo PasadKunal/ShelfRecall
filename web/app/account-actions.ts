@@ -121,6 +121,15 @@ export async function markSeen(id: string, matches: number[]): Promise<void> {
   revalidatePath("/lists", "layout");
 }
 
+export async function stopEmails(token: string): Promise<"stopped" | "wrong" | "failed"> {
+  try {
+    return (await accounts.stopAlerts(String(token))) ? "stopped" : "wrong";
+  } catch (error) {
+    log("Stopping emails failed", error);
+    return "failed";
+  }
+}
+
 export async function deleteList(id: string): Promise<void> {
   await accounts.deleteList(id);
   redirect("/lists");

@@ -105,5 +105,16 @@ export const updateList = (id: string, details: ListDetails) =>
 
 export const deleteList = (id: string) => asUser<void>(listPath(id), "DELETE");
 
+/** From the link in an alert email. Returns false if the link is wrong. */
+export async function stopAlerts(token: string): Promise<boolean> {
+  try {
+    await request<void>("/stop-alerts", { method: "POST", body: JSON.stringify({ token }) });
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError && [404, 422].includes(error.status)) return false;
+    throw error;
+  }
+}
+
 export const markSeen = (id: string, matches: number[]) =>
   asUser<void>(`${listPath(id)}/seen`, "POST", { matches });
